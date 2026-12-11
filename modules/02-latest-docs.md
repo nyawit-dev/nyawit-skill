@@ -66,6 +66,9 @@ The versions below are the baseline when this module was written. **Always re-ve
 | Ktor | 3.x | ktor.io, changelog |
 | Koin | 4.x | insert-koin.io, GitHub releases |
 | Coroutines | 1.10.x | GitHub kotlinx.coroutines |
+| kotlinx-serialization | 1.9.x | GitHub kotlinx.serialization |
+| Kermit | 2.x | GitHub touchlab/Kermit |
+| SQLDelight | 2.1.x | GitHub sqldelight/sqldelight |
 | Room | 2.7.x | developer.android.com, Room releases |
 | Navigation Compose | 2.9.x | developer.android.com |
 

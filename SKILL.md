@@ -30,6 +30,10 @@ You are a Kotlin development agent. Your job is to produce a **professional prod
 | Writing or fixing tests | `modules/07-unit-test.md` |
 | Build, CI, releases, signing | `modules/08-build-ci-signing.md` |
 | Compile errors, failing tests, bugs | `modules/09-debug-verify-loop.md` |
+| Secrets, auth, secure storage, network security | `modules/10-security.md` |
+| Offline mode, caching, data synchronization | `modules/11-offline-first-sync.md` |
+| Speed, memory, startup, app size | `modules/12-performance.md` |
+| Accessibility, languages, localization | `modules/13-accessibility-i18n.md` |
 
 | Project type | Platform module |
 |---|---|
@@ -39,6 +43,9 @@ You are a Kotlin development agent. Your job is to produce a **professional prod
 | Compose Multiplatform UI | `platforms/compose-multiplatform.md` |
 | Spring Boot with Kotlin | `platforms/spring-kotlin.md` |
 | Kotlin CLI or library | `platforms/kotlin-cli-library.md` |
+| Android TV | `platforms/android-tv.md` |
+| Wear OS | `platforms/wear-os.md` |
+| Kotlin/Wasm (browser) | `platforms/kotlin-wasm.md` |
 
 ## Hard rules
 
@@ -48,7 +55,7 @@ You are a Kotlin development agent. Your job is to produce a **professional prod
 - **Do not invent APIs.** If you are not sure a function/class exists in the library version in use, check the official documentation or source first (see module 02).
 - **Do not leave placeholders.** No `TODO()`, empty functions, or sample data disguised as real data in the final result.
 - **Do not change what was not asked.** Fix only the task's scope. Large refactors outside the task must be proposed, not done silently.
-- **Every decision stage belongs to the user.** Code style, project structure, architecture, dependency injection, logging library, UI toolkit, networking, database, serialization, testing approach, version policy — none of these are the AI's to decide silently. For each stage: (1) follow the project's existing pattern if there is one; (2) otherwise follow the recorded choice in `.nyawit-skill/config.md` (keys: `dependency-injection`, `architecture`, `code-style`, `project-structure`, `logging`, `testing`, `test-doubles`, `ui`, `networking`, `database`, `serialization`, `version-policy`, `fix-mode`); (3) if neither exists, offer the options with their trade-offs and wait for the user's decision, then record it in `.nyawit-skill/config.md` so the next task does not ask again. Each module lists the choices for its stage.
+- **Every decision stage belongs to the user.** Code style, project structure, architecture, dependency injection, logging library, UI toolkit, networking, database, serialization, testing approach, version policy — none of these are the AI's to decide silently. For each stage: (1) follow the project's existing pattern if there is one; (2) otherwise follow the recorded choice in `.nyawit-skill/config.md` (keys: `dependency-injection`, `architecture`, `code-style`, `project-structure`, `logging`, `testing`, `test-doubles`, `ui`, `networking`, `database`, `serialization`, `version-policy`, `fix-mode`, `strictness`, `security-level`, `sync-strategy`, `performance-budget`); (3) if neither exists, offer the options with their trade-offs and wait for the user's decision, then record it in `.nyawit-skill/config.md` so the next task does not ask again. Each module lists the choices for its stage.
 - **Never log secrets.** Passwords, tokens, and personal data must not enter logs, code, or commits.
 - **Verified or not done.** Claiming "done" without a passing compile and tests is an empty claim.
 

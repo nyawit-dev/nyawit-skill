@@ -25,6 +25,8 @@ No npm account needed — the package is distributed straight from GitHub.
 
 The installer copies the skill into `.nyawit-skill/` in your project and automatically links it from `AGENTS.md`. To update: `bunx github:nyawit-dev/nyawit-skill update` (add `--global` for a global install).
 
+Prefer to be asked? `--interactive` walks you through every choice step by step. In a hurry? `--preset android-app` (also `ktor-api`, `kmp-library`, `compose-multiplatform`) starts from sensible values you can override per flag. Using a specific agent? `--agent cursor|copilot|gemini|claude|all` also generates that agent's instruction file. Verify an install with `doctor`, and check for a newer release with `check`.
+
 **Every decision stage is your choice** — code style, project structure, architecture, dependency injection, logging, UI toolkit, networking, database, serialization, testing, version policy. Record your choices at install time and the AI must follow them:
 
 ```bash
@@ -78,14 +80,22 @@ nyawit-skill/
 │   ├── 06-logging.md
 │   ├── 07-unit-test.md
 │   ├── 08-build-ci-signing.md
-│   └── 09-debug-verify-loop.md
+│   ├── 09-debug-verify-loop.md
+│   ├── 10-security.md
+│   ├── 11-offline-first-sync.md
+│   ├── 12-performance.md
+│   └── 13-accessibility-i18n.md
 ├── platforms/                # platform layer, load per project type
 │   ├── android.md
 │   ├── kotlin-multiplatform.md
 │   ├── ktor-server.md
 │   ├── compose-multiplatform.md
 │   ├── spring-kotlin.md
-│   └── kotlin-cli-library.md
+│   ├── kotlin-cli-library.md
+│   ├── android-tv.md
+│   ├── wear-os.md
+│   └── kotlin-wasm.md
+├── benchmark/                # with/without-skill test harness and rubric
 └── LICENSE
 ```
 

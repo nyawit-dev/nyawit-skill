@@ -1,0 +1,35 @@
+name: Version freshness check
+
+on:
+  schedule:
+    - cron: "0 3 * * 1" # every Monday 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-versions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check library versions in module 02
+        id: check
+        run: |
+          set +e
+          node scripts/check-versions.mjs | tee /tmp/version-report.txt
+          echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+      - name: Open issue if outdated
+        if: steps.check.outputs.exit_code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "Module 02 library versions may be outdated" \
+            --body "$(cat /tmp/version-report.txt)
+
+          Please verify against official documentation and update modules/02-latest-docs.md."

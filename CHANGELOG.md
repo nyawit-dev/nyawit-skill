@@ -2,6 +2,17 @@
 
 All notable changes to Nyawit Skill are documented here.
 
+## [1.5.0] - 2026-12-12
+
+- Interactive installer (`--interactive`): choose every stage step by step.
+- Presets (`--preset android-app|ktor-api|kmp-library|compose-multiplatform`), overridable per flag.
+- Agent adapters (`--agent cursor|copilot|gemini|claude|all`): generate that agent's instruction file pointing at the skill.
+- `doctor` command verifies installation and configuration; `check` compares the installed version with the latest GitHub release. Installs now record a VERSION file.
+- New core modules: 10-security, 11-offline-first-sync, 12-performance, 13-accessibility-i18n.
+- New platform modules: android-tv, wear-os, kotlin-wasm.
+- Benchmark harness in `benchmark/`: same tasks with/without the skill, scored by a published rubric.
+- Weekly version-freshness workflow checks module 02 library versions against Maven Central and opens an issue when they go stale.
+
 ## [1.4.0] - 2026-12-12
 
 - Ask before adding: the AI must ask for approval before adding anything not explicitly requested (dependency, library, module, file, feature, permission, service, configuration), with what/why/alternatives/cost. Every module has an "Ask before adding" section for its stage. Strictness is the user's choice: `--set strictness=strict|balanced|flexible`.

@@ -22,6 +22,19 @@ bunx github:nyawit-dev/nyawit-skill update            # project
 bunx github:nyawit-dev/nyawit-skill update --global   # global
 ```
 
+### Interactive, presets, agents, doctor
+
+```bash
+bunx github:nyawit-dev/nyawit-skill --interactive        # choose every stage step by step
+bunx github:nyawit-dev/nyawit-skill --preset android-app # android-app | ktor-api | kmp-library | compose-multiplatform
+bunx github:nyawit-dev/nyawit-skill --preset ktor-api --di manual   # preset + your override
+bunx github:nyawit-dev/nyawit-skill --agent all          # also generate Cursor/Copilot/Gemini/Claude instruction files
+bunx github:nyawit-dev/nyawit-skill doctor               # verify install + configuration
+bunx github:nyawit-dev/nyawit-skill check                # check for a newer release
+```
+
+Presets are starting points only: every value can be overridden, and anything not recorded is still asked about.
+
 ### Your choices at every stage
 
 Every decision stage is your choice, not the AI's: code style, project structure, architecture, dependency injection, logging, UI toolkit, networking, database, serialization, testing, version policy, and fix mode. Record your choices at install time:
