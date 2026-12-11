@@ -21,6 +21,14 @@ The architecture is the user's choice, not the AI's:
 
 Default recommendation if the user delegates the decision: **mvvm** with the layer separation below, moving to **mvi** only for screens that need it.
 
+### Ask before adding
+
+- Before adding new layers, use cases, or architecture components (interactors, mappers, state holders, event buses) beyond what the task requires, ask the user first: state what you want to add, why the current architecture cannot express the change, the alternatives (including adding nothing and extending the existing components), and the cost in boilerplate and indirection — then wait for approval.
+- Before introducing a new pattern (e.g. switching a screen from MVVM to MVI, or adding a repository where none existed), ask first; pattern changes spread by imitation across the codebase.
+- Do not add abstraction for hypothetical future needs; propose it when a second real use case appears, and let the user decide then.
+- Respect the `strictness` choice in `.nyawit-skill/config.md` (`strict` | `balanced` | `flexible`, default `balanced`): `strict` means ask before any addition at all, `balanced` means ask before anything beyond the task as scoped, and `flexible` means additions the user has pre-approved in `.nyawit-skill/custom/` may proceed but must still be reported.
+- This module's defaults are recommendations, not standards imposed on the project: recorded user choices and rules in `.nyawit-skill/custom/` override them whenever they differ.
+
 ### Layer separation
 
 - Separate three layers: **presentation** (UI and ViewModel), **domain** (business models, use cases, repository interfaces), **data** (repository implementations, API, database, mappers).
@@ -189,3 +197,4 @@ _state.update { it.copy(count = it.count + 1) }
 - [ ] Expected errors modeled as values (`Result`/sealed), not exceptions crossing layers.
 - [ ] No empty `catch`; `CancellationException` rethrown.
 - [ ] Pure logic separated and unit-testable without a framework.
+- [ ] Nothing was added at this stage — no new layers, use cases, or architecture components — without asking the user first.

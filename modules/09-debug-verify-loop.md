@@ -19,6 +19,13 @@ The fix mode is the **user's choice**, not the AI's unilateral decision:
 
 Default if the user delegates the decision: `ask` for large or risky changes; apply and report trivial fixes directly. In both modes, verification evidence is mandatory.
 
+### Ask before adding
+
+- Before adding debug tooling, changes to unrelated code while fixing a bug, or any expansion of the fix scope, stop and ask the user first. State exactly what would be added, why it is needed now, the alternatives — including adding nothing or reusing what already exists — and the cost (new dependencies, maintenance, runtime or migration impact, lock-in, and money where relevant).
+- Wait for explicit approval before adding it. Approval of the broader task is not approval for an unmentioned addition; if the user declines, continue without it or clearly report the resulting limitation.
+- Respect the `strictness` choice in `.nyawit-skill/config.md` (`strict|balanced|flexible`, default `balanced`): `strict` means ask about each addition individually, `balanced` means ask before each addition or coherent group, and `flexible` means one approval may cover a clearly listed bundle — anything outside that approved bundle still requires asking first.
+- This module is dynamic, not a fixed standard: its defaults are recommendations only. Recorded user choices and rules in `.nyawit-skill/custom/` override those defaults.
+
 ### Read the error properly
 
 - Read the error message from the **first line**: the exception type and its message usually already name the cause.
@@ -134,3 +141,4 @@ Second example — the app crashes only on a user's device:
 - [ ] The completion claim comes with concrete evidence (commands and results), not assumptions.
 - [ ] Blockers are reported with evidence and clear needs, without inventing status.
 - [ ] The choice was the user's: existing project pattern, recorded config in `.nyawit-skill/config.md`, or asked, decided, and recorded — not decided unilaterally.
+- [ ] Nothing was added at this stage without asking first and receiving approval.

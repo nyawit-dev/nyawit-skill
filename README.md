@@ -33,6 +33,10 @@ bunx github:nyawit-dev/nyawit-skill --di koin --arch mvvm --style ktlint --loggi
 
 Choices are recorded in `.nyawit-skill/config.md`. Anything you do not choose, the AI must ask about — offering the options with their trade-offs — instead of deciding on its own. Every module lists the choices for its stage.
 
+**The AI asks before adding anything** — a dependency, library, module, file, feature, permission, or service you did not ask for requires your approval first, with the reason, alternatives (including adding nothing), and cost. How strict this is, is also your choice: `--set strictness=strict|balanced|flexible`.
+
+**Dynamic, not standardized.** This skill adapts to you and your project instead of forcing one standard on everyone. Every default is a recommendation you can override, and your own rules in `.nyawit-skill/custom/` take precedence over the built-in modules.
+
 Manual installation is also supported, **global** (install once for all projects) or **per project** (inside the repo, good for teams):
 
 ```bash

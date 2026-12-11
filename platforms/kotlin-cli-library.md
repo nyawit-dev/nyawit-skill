@@ -23,6 +23,13 @@ The CLI framework and publishing target is the **user's choice**, not the AI's u
 
 Default if the user delegates the decision: Clikt for a growing CLI; ask about the publishing target rather than assuming, defaulting to Maven Central only for a genuinely public library.
 
+### Ask before adding
+
+- Before adding CLI dependencies, publishing targets, or new public API surface, stop and ask the user first. State exactly what would be added, why it is needed now, the alternatives — including adding nothing or reusing what already exists — and the cost (new dependencies, maintenance, runtime or migration impact, lock-in, and money where relevant).
+- Wait for explicit approval before adding it. Approval of the broader task is not approval for an unmentioned addition; if the user declines, continue without it or clearly report the resulting limitation.
+- Respect the `strictness` choice in `.nyawit-skill/config.md` (`strict|balanced|flexible`, default `balanced`): `strict` means ask about each addition individually, `balanced` means ask before each addition or coherent group, and `flexible` means one approval may cover a clearly listed bundle — anything outside that approved bundle still requires asking first.
+- This module is dynamic, not a fixed standard: its defaults are recommendations only. Recorded user choices and rules in `.nyawit-skill/custom/` override those defaults.
+
 ### CLI structure
 
 - Keep the `main` function thin: parse arguments, call the logic, determine the exit code. Core logic lives in classes/functions that can be tested without running a process.
@@ -147,3 +154,4 @@ kotlin {
 - [ ] KDoc is complete for the public API; the README has a working example.
 - [ ] Maven publishing runs from tagged CI, artifacts are signed, the CHANGELOG is maintained.
 - [ ] The choice was the user's: existing project pattern, recorded config in `.nyawit-skill/config.md`, or asked, decided, and recorded — not decided unilaterally.
+- [ ] Nothing was added at this stage without asking first and receiving approval.

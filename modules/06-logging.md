@@ -21,6 +21,13 @@ The logging library is the **user's choice**, not the AI's unilateral decision:
 
 Default if the user delegates the decision: Kermit for multiplatform/shared code, SLF4J for JVM servers, Timber for pure Android.
 
+### Ask before adding
+
+- Before adding a logging library, log aggregation or crash-reporting service, or a new log destination, stop and ask the user first. State exactly what would be added, why it is needed now, the alternatives — including adding nothing or reusing what already exists — and the cost (new dependencies, maintenance, runtime or migration impact, lock-in, and money where relevant).
+- Wait for explicit approval before adding it. Approval of the broader task is not approval for an unmentioned addition; if the user declines, continue without it or clearly report the resulting limitation.
+- Respect the `strictness` choice in `.nyawit-skill/config.md` (`strict|balanced|flexible`, default `balanced`): `strict` means ask about each addition individually, `balanced` means ask before each addition or coherent group, and `flexible` means one approval may cover a clearly listed bundle — anything outside that approved bundle still requires asking first.
+- This module is dynamic, not a fixed standard: its defaults are recommendations only. Recorded user choices and rules in `.nyawit-skill/custom/` override those defaults.
+
 ### Choose the library by platform
 
 - Use **Kermit** (`co.touchlab:kermit`) for Kotlin Multiplatform and shared code. One API for Android, iOS, desktop, and web.
@@ -146,3 +153,4 @@ class App : Application() {
 - [ ] Verbose/debug logs are off in release builds; server level is set through configuration.
 - [ ] Release error logs reach a monitored place, with rotation/retention on servers.
 - [ ] The choice was the user's: existing project pattern, recorded config in `.nyawit-skill/config.md`, or asked, decided, and recorded — not decided unilaterally.
+- [ ] Nothing was added at this stage without asking first and receiving approval.

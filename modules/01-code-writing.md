@@ -20,6 +20,14 @@ The code style is the user's choice, not the AI's:
 
 Default recommendation if the user delegates the decision: **official** style with ktlint in CI once more than one person writes code.
 
+### Ask before adding
+
+- Before adding new files, classes, or abstractions beyond what the task requires, ask the user first: state what you want to add, why it is needed, the alternatives (including adding nothing and solving it inside the existing code), and the cost in complexity and maintenance — then wait for approval.
+- Before adding new code-style tooling (ktlint/detekt configuration, formatter rules, `.editorconfig` changes), ask first with the same what/why/alternatives/cost summary; tooling changes affect every future commit, so never slip them in as a side effect.
+- Never reformat, rename, or restyle untouched code as part of an unrelated task; propose it separately and wait for approval, since mass formatting buries the real diff.
+- Respect the `strictness` choice in `.nyawit-skill/config.md` (`strict` | `balanced` | `flexible`, default `balanced`): `strict` means ask before any addition at all, `balanced` means ask before anything beyond the task as scoped, and `flexible` means additions the user has pre-approved in `.nyawit-skill/custom/` may proceed but must still be reported.
+- This module's defaults are recommendations, not standards imposed on the project: recorded user choices and rules in `.nyawit-skill/custom/` override them whenever they differ.
+
 ### Naming
 
 - Use `PascalCase` for classes, interfaces, objects, and type aliases.
@@ -192,3 +200,4 @@ fun applyDiscount(order: Order): Order =
 - [ ] No magic numbers/strings, dead imports, or leftover commented code.
 - [ ] The project's formatter/linter has been run and is clean.
 - [ ] Related unit tests added or updated.
+- [ ] Nothing was added at this stage — no new files, classes, abstractions, or style tooling, and no reformatting of untouched code — without asking the user first.

@@ -35,6 +35,14 @@ Other rules:
 - One project, one primary approach. Do not mix Koin and Hilt in one application without a strong written reason.
 - A library you publish must not force a particular DI framework on its users; provide public constructors and let users assemble it themselves.
 
+### Ask before adding
+
+- Before adding a DI framework or library (Koin, Hilt, Kodein, or any other) to a project that does not have one, ask the user first: state what you want to add, why constructor injection alone is not enough, the alternatives (including adding nothing and wiring manually in the composition root), and the cost in dependencies, build setup, and learning curve — then wait for approval.
+- Before adding new bindings, modules, or scopes beyond what the task requires, ask first; every binding is surface area the user must maintain, so do not pre-register objects "just in case".
+- Never add a second DI approach alongside the existing one without explicit approval, even for a single feature.
+- Respect the `strictness` choice in `.nyawit-skill/config.md` (`strict` | `balanced` | `flexible`, default `balanced`): `strict` means ask before any addition at all, `balanced` means ask before anything beyond the task as scoped, and `flexible` means additions the user has pre-approved in `.nyawit-skill/custom/` may proceed but must still be reported.
+- This module's defaults are recommendations, not standards imposed on the project: recorded user choices and rules in `.nyawit-skill/custom/` override them whenever they differ.
+
 ### Koin
 
 - Define bindings in `module { }` per feature/layer, e.g. `dataModule`, `domainModule`, `featureHomeModule`.
@@ -186,3 +194,4 @@ class SubmitOrder(
 - [ ] Qualifiers used for same-type bindings.
 - [ ] Tests can replace dependencies with fakes without changing production code.
 - [ ] Connection-holding resources are closed when the application stops.
+- [ ] Nothing was added at this stage — no DI framework/library and no bindings beyond the task — without asking the user first.

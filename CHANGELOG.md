@@ -2,6 +2,11 @@
 
 All notable changes to Nyawit Skill are documented here.
 
+## [1.4.0] - 2026-12-12
+
+- Ask before adding: the AI must ask for approval before adding anything not explicitly requested (dependency, library, module, file, feature, permission, service, configuration), with what/why/alternatives/cost. Every module has an "Ask before adding" section for its stage. Strictness is the user's choice: `--set strictness=strict|balanced|flexible`.
+- Dynamic, not standardized: module defaults are recommendations the user can override. Precedence: user's instruction > `.nyawit-skill/custom/` rules > recorded config choices > project pattern > module defaults. The installer creates `.nyawit-skill/custom/` for the user's own rules and never overwrites it on update.
+
 ## [1.3.0] - 2026-12-12
 
 - User choice at every stage: every core and platform module now has a "User choice" section. Code style, project structure, architecture, DI, logging, UI, networking, database, serialization, testing, version policy, and fix mode are the user's decision — the AI follows the project pattern or the recorded choice in `.nyawit-skill/config.md`, otherwise it must ask with trade-offs and record the answer.

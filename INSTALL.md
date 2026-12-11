@@ -36,6 +36,18 @@ Run `bunx github:nyawit-dev/nyawit-skill --help` for the full list of flags and 
 
 Choices are recorded in `.nyawit-skill/config.md` (or `~/.nyawit-skill/config.md` for global) and the AI must follow them. To change a choice, run the installer again with the new value; other choices stay untouched. For any stage you have not chosen and the project has no existing pattern, the AI must offer the options with their trade-offs and wait for your decision, then record it so it never asks twice.
 
+### Ask before adding, and making it yours
+
+The AI must ask before adding anything you did not request — dependencies, libraries, modules, files, features, permissions, services — explaining what, why, the alternatives, and the cost. Control how strict that is:
+
+```bash
+bunx github:nyawit-dev/nyawit-skill --set strictness=strict    # ask before every addition
+bunx github:nyawit-dev/nyawit-skill --set strictness=balanced  # default
+bunx github:nyawit-dev/nyawit-skill --set strictness=flexible  # small additions allowed if reported
+```
+
+The skill is dynamic, not a fixed standard. The installer creates `.nyawit-skill/custom/` — put your own rules or modules there as Markdown files and they take precedence over the built-in module defaults. Updates never overwrite your custom folder.
+
 ## Manual installation
 
 Nyawit Skill can be installed two ways: **globally** (install once, use in every project) or **per project** (inside the project repo, so the whole team and any AI opening the project use it right away). Both are officially supported.

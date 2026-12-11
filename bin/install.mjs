@@ -32,6 +32,7 @@ const CHOICES = {
   "serialization": ["kotlinx", "moshi", "jackson", "gson"],
   "version-policy": ["latest-stable", "conservative", "match-project"],
   "fix-mode": ["ask", "auto"],
+  "strictness": ["strict", "balanced", "flexible"],
 };
 
 // Shortcut flags mapped to config keys.
@@ -82,6 +83,27 @@ function installSkill(targetDir) {
       process.exit(1);
     }
     cpSync(src, join(targetDir, item), { recursive: true, force: true });
+  }
+}
+
+function ensureCustomDir(targetDir) {
+  // The skill is dynamic: users drop their own rules/modules here and
+  // they take precedence over the built-in module defaults.
+  const customDir = join(targetDir, "custom");
+  const readmePath = join(customDir, "README.md");
+  mkdirSync(customDir, { recursive: true });
+  if (!existsSync(readmePath)) {
+    writeFileSync(readmePath, `# Your custom rules
+
+This folder is yours. Put your own rules or modules here as Markdown files,
+for example \`my-style.md\` or \`team-rules.md\`.
+
+Anything in this folder takes precedence over Nyawit Skill's built-in
+module defaults. The skill adapts to you — it does not standardize you.
+The AI reads this folder before starting a task and follows your rules
+where they differ from the modules.
+`);
+    console.log("Custom rules folder created: custom/ (your rules override module defaults)");
   }
 }
 
@@ -171,6 +193,7 @@ if (command !== "install" && command !== "update") {
 if (isGlobal) {
   const target = join(homedir(), ".nyawit-skill");
   installSkill(target);
+  ensureCustomDir(target);
   writeConfig(target, choices);
   console.log(`Nyawit Skill installed globally at ${target}`);
   console.log("Point your AI agent at ~/.nyawit-skill/SKILL.md for Kotlin tasks.");
@@ -178,6 +201,7 @@ if (isGlobal) {
   const projectDir = process.cwd();
   const target = join(projectDir, ".nyawit-skill");
   installSkill(target);
+  ensureCustomDir(target);
   writeConfig(target, choices);
   linkAgentFile(projectDir);
   console.log(`Nyawit Skill installed at ${target}`);

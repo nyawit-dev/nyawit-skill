@@ -22,6 +22,14 @@ Whichever policy is chosen, **major version upgrades always need explicit user a
 
 Default recommendation if the user delegates the decision: **latest-stable** for new projects, **match-project** when joining an existing codebase.
 
+### Ask before adding
+
+- Before adding any new library or dependency, ask the user first: state what it is, why it is needed, the alternatives (including adding nothing and using the standard library or an already-present dependency), and the cost — download/binary size, maintenance and update burden, and license — then wait for approval.
+- Before upgrading any version beyond what the task requires, ask first with the changelog summary, breaking changes, and the alternative of staying on the current version; a version bump is an addition of risk, not a free improvement.
+- Never add a dependency just because it is popular or familiar; if an existing dependency already covers the need, propose reusing it instead.
+- Respect the `strictness` choice in `.nyawit-skill/config.md` (`strict` | `balanced` | `flexible`, default `balanced`): `strict` means ask before any addition at all, `balanced` means ask before anything beyond the task as scoped, and `flexible` means additions the user has pre-approved in `.nyawit-skill/custom/` may proceed but must still be reported.
+- This module's defaults are recommendations, not standards imposed on the project: recorded user choices and rules in `.nyawit-skill/custom/` override them whenever they differ.
+
 ### Always check the official documentation
 
 - Before using an API, annotation, or configuration you are not 100% sure of, check its official documentation first. Guessing is forbidden.
@@ -154,3 +162,4 @@ val client = HttpClient(CIO) {
 - [ ] Kotlin–Compose–AGP–JDK compatibility cross-checked.
 - [ ] Upgrades done separately, with the changelog read and the full test suite run.
 - [ ] If a version could not be verified, that is stated honestly, not invented.
+- [ ] Nothing was added at this stage — no new library/dependency and no version upgrade — without asking the user first, with size, maintenance, and license costs stated.

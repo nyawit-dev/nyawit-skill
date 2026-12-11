@@ -21,6 +21,14 @@ The project structure is the user's choice, not the AI's:
 
 Default recommendation if the user delegates the decision: **feature-first** in a single module, splitting into **multi-module** only when build times or team size demand it.
 
+### Ask before adding
+
+- Before adding new modules, packages, or top-level folders beyond what the task requires, ask the user first: state what you want to add, why the existing structure cannot hold it, the alternatives (including adding nothing and placing the code in an existing module/package), and the cost in build complexity and navigation overhead — then wait for approval.
+- Before restructuring or moving existing folders/packages, ask first and show the before/after layout; restructuring churns imports and history, so it is never a silent side effect of a feature task.
+- Do not create empty folders, placeholder modules, or layers "for future use" without approval; structure is added when real content needs it.
+- Respect the `strictness` choice in `.nyawit-skill/config.md` (`strict` | `balanced` | `flexible`, default `balanced`): `strict` means ask before any addition at all, `balanced` means ask before anything beyond the task as scoped, and `flexible` means additions the user has pre-approved in `.nyawit-skill/custom/` may proceed but must still be reported.
+- This module's defaults are recommendations, not standards imposed on the project: recorded user choices and rules in `.nyawit-skill/custom/` override them whenever they differ.
+
 ### General principles
 
 - Group code **by feature** (feature-based), not by technical layer, for application projects. All files for one feature live close together.
@@ -188,3 +196,4 @@ actual class FileStorage {
 - [ ] Gradle wrapper committed; build runs from a clean clone.
 - [ ] No secret files committed; example configuration provided without real values.
 - [ ] Test folder structure mirrors the main code structure.
+- [ ] Nothing was added at this stage — no new modules, packages, or folder restructuring — without asking the user first.

@@ -21,6 +21,13 @@ The shared-vs-native UI and database is the **user's choice**, not the AI's unil
 
 Default if the user delegates the decision: share logic always; ask about shared UI rather than assuming, and use SQLDelight for a shared database.
 
+### Ask before adding
+
+- Before adding targets (iOS, desktop, or web), shared modules, or new expect/actual surface, stop and ask the user first. State exactly what would be added, why it is needed now, the alternatives — including adding nothing or reusing what already exists — and the cost (new dependencies, maintenance, runtime or migration impact, lock-in, and money where relevant).
+- Wait for explicit approval before adding it. Approval of the broader task is not approval for an unmentioned addition; if the user declines, continue without it or clearly report the resulting limitation.
+- Respect the `strictness` choice in `.nyawit-skill/config.md` (`strict|balanced|flexible`, default `balanced`): `strict` means ask about each addition individually, `balanced` means ask before each addition or coherent group, and `flexible` means one approval may cover a clearly listed bundle — anything outside that approved bundle still requires asking first.
+- This module is dynamic, not a fixed standard: its defaults are recommendations only. Recorded user choices and rules in `.nyawit-skill/custom/` override those defaults.
+
 ### Shared code boundaries
 
 - Put in `commonMain`: business logic, domain models, repositories, use cases, validation, and state management. This is what is most valuable to share.
@@ -133,3 +140,4 @@ kotlin {
 - [ ] Logic is tested in `commonTest`; CI builds at least one non-Android target.
 - [ ] Platform errors are translated into domain errors at the repository boundary.
 - [ ] The choice was the user's: existing project pattern, recorded config in `.nyawit-skill/config.md`, or asked, decided, and recorded — not decided unilaterally.
+- [ ] Nothing was added at this stage without asking first and receiving approval.
