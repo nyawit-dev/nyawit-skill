@@ -4,6 +4,22 @@ This module governs how to write clean, safe, maintainable Kotlin code across al
 
 ## Rules
 
+### User choice
+
+The code style is the user's choice, not the AI's:
+
+1. **Check the project first.** If the project already has an established style (formatter/linter config, `.editorconfig`, consistent naming and formatting), follow it. Never reformat or restyle existing code without an explicit user request.
+2. **Check the recorded choice.** If `.nyawit-skill/config.md` has a `code-style: ...` line, that is the user's recorded choice — follow it without asking again.
+3. **Ask the user.** For a new project with no recorded choice, offer the options below with their trade-offs, wait for the user's decision, then record it in `.nyawit-skill/config.md` so the next task does not ask again.
+
+| Choice | Best for | Trade-off |
+|---|---|---|
+| **official** | Most projects; the Kotlin official style guide and IDE formatting | Zero setup; enforcement is manual, drift creeps in on larger teams |
+| **ktlint** | Teams that want formatting enforced automatically in CI | Opinionated formatting, auto-fixable; occasional fights with the formatter |
+| **detekt** | Projects that also want static analysis (complexity, code smells) on top of formatting | Deepest checks; more configuration and slower runs |
+
+Default recommendation if the user delegates the decision: **official** style with ktlint in CI once more than one person writes code.
+
 ### Naming
 
 - Use `PascalCase` for classes, interfaces, objects, and type aliases.
@@ -166,6 +182,7 @@ fun applyDiscount(order: Order): Order =
 
 ## Checklist
 
+- [ ] The code style was the user's choice: existing project pattern, recorded config (`code-style`), or asked and recorded in `.nyawit-skill/config.md`.
 - [ ] No `!!`, `GlobalScope`, or `Thread.sleep()` in the changed code.
 - [ ] All names follow the conventions and express intent.
 - [ ] `val` used except for genuinely changing state; public collections are read-only.

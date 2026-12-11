@@ -22,16 +22,19 @@ bunx github:nyawit-dev/nyawit-skill update            # project
 bunx github:nyawit-dev/nyawit-skill update --global   # global
 ```
 
-### Choosing dependency injection
+### Your choices at every stage
 
-The DI approach is your choice, not the AI's. Record it at install time:
+Every decision stage is your choice, not the AI's: code style, project structure, architecture, dependency injection, logging, UI toolkit, networking, database, serialization, testing, version policy, and fix mode. Record your choices at install time:
 
 ```bash
-bunx github:nyawit-dev/nyawit-skill --di koin   # choices: koin | hilt | manual | kodein
-npx github:nyawit-dev/nyawit-skill --di hilt
+bunx github:nyawit-dev/nyawit-skill --di koin --arch mvvm --style ktlint --logging kermit --ui compose
+npx github:nyawit-dev/nyawit-skill --di hilt --database room --testing junit
+bunx github:nyawit-dev/nyawit-skill --set version-policy=conservative --set fix-mode=ask
 ```
 
-The choice is recorded in `.nyawit-skill/config.md` (or `~/.nyawit-skill/config.md` for global) and the AI must follow it. To change it, run the installer again with the new value. If no choice is recorded and the project does not use any DI yet, the AI will offer the options with their trade-offs and wait for your decision.
+Run `bunx github:nyawit-dev/nyawit-skill --help` for the full list of flags and choices.
+
+Choices are recorded in `.nyawit-skill/config.md` (or `~/.nyawit-skill/config.md` for global) and the AI must follow them. To change a choice, run the installer again with the new value; other choices stay untouched. For any stage you have not chosen and the project has no existing pattern, the AI must offer the options with their trade-offs and wait for your decision, then record it so it never asks twice.
 
 ## Manual installation
 

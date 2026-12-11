@@ -4,6 +4,24 @@ Compose Multiplatform shares UI between Android, iOS, desktop, and web from a si
 
 ## Rules
 
+### User choice
+
+The navigation approach and UI confirmation is the **user's choice**, not the AI's unilateral decision:
+
+1. **Check the project first.** If the project already uses an approach, follow it. Never migrate without an explicit user request.
+2. **Check the recorded choice.** If `.nyawit-skill/config.md` contains `navigation: ...` and/or `ui: compose-multiplatform`, follow it without asking again.
+3. **Ask the user.** If neither exists, offer the options below with their trade-offs, wait for the user's decision, then record it in `.nyawit-skill/config.md` so later tasks do not ask again.
+
+First confirm with the user that shared Compose Multiplatform UI is actually wanted (`ui: compose-multiplatform`); if they prefer native UI per platform, follow `platforms/kotlin-multiplatform.md` instead of forcing shared UI.
+
+| Choice | Best for | Trade-off |
+|---|---|---|
+| **Navigation Compose (KMP)** | Standard screen/back-stack navigation | Official, type-safe routes; API maturity varies by target/version |
+| **Decompose** | Component-based architecture with lifecycle-aware navigation | Powerful and truly multiplatform; steeper learning curve |
+| **Manual navigation** | Very small apps with a handful of screens | No dependency; back stack and state restoration are hand-rolled |
+
+Default if the user delegates the decision: shared Compose Multiplatform UI with type-safe Navigation Compose, adapted per platform.
+
 ### Shared UI, per-platform experience
 
 - Put composables, theme, and UI state in `commonMain`. Logic stays in the shared domain/ViewModel layer.
@@ -116,3 +134,4 @@ fun EmptyOrders() {
 - [ ] Web: loading indicator and bundle size are considered.
 - [ ] Every released target is tested directly, not only Android.
 - [ ] Kotlin and Compose Multiplatform versions are compatible via the version catalog.
+- [ ] The choice was the user's: existing project pattern, recorded config in `.nyawit-skill/config.md`, or asked, decided, and recorded — not decided unilaterally.

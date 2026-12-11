@@ -4,6 +4,27 @@ A tidy build and a reproducible release are requirements of a professional produ
 
 ## Rules
 
+### User choice
+
+The CI provider, release-signing ownership, and upgrade policy is the **user's choice**, not the AI's unilateral decision:
+
+1. **Check the project first.** If the project already uses an approach, follow it. Never migrate without an explicit user request.
+2. **Check the recorded choice.** If `.nyawit-skill/config.md` contains `ci-provider: github-actions|gitlab-ci|other`, `signing-owner: user|store|none`, and/or `version-policy: ...` (see module 02 for upgrade policy), follow it without asking again.
+3. **Ask the user.** If neither exists, offer the options below with their trade-offs, wait for the user's decision, then record it in `.nyawit-skill/config.md` so later tasks do not ask again.
+
+There is no fixed installer flag for the CI provider; record the user's decision as `ci-provider: ...` in `.nyawit-skill/config.md`.
+
+| Choice | Best for | Trade-off |
+|---|---|---|
+| **GitHub Actions** | Repositories hosted on GitHub | Native integration and large action ecosystem; tied to GitHub |
+| **GitLab CI** | Repositories hosted on GitLab | Native GitLab pipelines and runners; tied to GitLab |
+| **Other CI** | Existing company/self-hosted infrastructure | Fits existing operations; setup and maintenance are the user's responsibility |
+| **User-owned signing** | Releases the user must be able to reproduce and update | Full control via a stable keystore in CI secrets; the user must back it up safely |
+| **Store-managed signing** | Store distribution where available (e.g. Play App Signing) | Store protects the final signing key; upload-key and store rules still apply |
+| **No release signing yet** | Internal/debug builds only | Nothing to manage yet; not shippable as an updatable release |
+
+Default if the user delegates the decision: the CI native to the repository host (GitHub Actions on GitHub), a stable user-owned release keystore stored as a CI secret with a safe backup, and the `version-policy` recorded in module 02.
+
 ### Gradle and the version catalog
 
 - Manage all dependency versions in the **version catalog** (`gradle/libs.versions.toml`). Do not scatter versions across many `build.gradle.kts` files.
@@ -141,3 +162,4 @@ jobs:
 - [ ] The release workflow fails hard if signing secrets are missing, instead of silently using the debug key.
 - [ ] `versionCode` always increases; `versionName` is semver; releases come from a Git tag with a changelog.
 - [ ] Release artifact signatures are verified before shipping to users.
+- [ ] The choice was the user's: existing project pattern, recorded config in `.nyawit-skill/config.md`, or asked, decided, and recorded — not decided unilaterally.

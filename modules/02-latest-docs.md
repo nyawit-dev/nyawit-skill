@@ -4,6 +4,24 @@ This module ensures the code you produce uses APIs and library versions that are
 
 ## Rules
 
+### User choice
+
+The version policy is the user's choice, not the AI's:
+
+1. **Check the project first.** If the project already pins versions a certain way, follow that pattern. Never perform a major upgrade without explicit user approval.
+2. **Check the recorded choice.** If `.nyawit-skill/config.md` has a `version-policy: ...` line, that is the user's recorded choice — follow it without asking again.
+3. **Ask the user.** For a new project with no recorded choice, offer the options below with their trade-offs, wait for the user's decision, then record it in `.nyawit-skill/config.md` so the next task does not ask again.
+
+| Choice | Best for | Trade-off |
+|---|---|---|
+| **latest-stable** | New projects and actively maintained apps | Newest APIs and fixes; upgrades land often and can break builds |
+| **conservative** | Production systems where stability beats novelty | Fewer surprises; security fixes and new APIs arrive later |
+| **match-project** | Adding code to an existing project without touching its versions | Zero disruption; technical debt stays until a dedicated upgrade task |
+
+Whichever policy is chosen, **major version upgrades always need explicit user approval** first, with the changelog and breaking changes summarized.
+
+Default recommendation if the user delegates the decision: **latest-stable** for new projects, **match-project** when joining an existing codebase.
+
 ### Always check the official documentation
 
 - Before using an API, annotation, or configuration you are not 100% sure of, check its official documentation first. Guessing is forbidden.
@@ -127,6 +145,7 @@ val client = HttpClient(CIO) {
 
 ## Checklist
 
+- [ ] The version policy was the user's choice: existing project pattern, recorded config (`version-policy`), or asked and recorded in `.nyawit-skill/config.md`; major upgrades were explicitly approved.
 - [ ] Every uncertain API has been checked against the official documentation.
 - [ ] No deprecated or experimental APIs without a written reason.
 - [ ] All versions explicitly pinned, stable, and verified from official sources at the time of the work.

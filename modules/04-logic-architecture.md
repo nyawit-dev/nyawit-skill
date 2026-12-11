@@ -4,6 +4,23 @@ This module governs how business logic is organized so it is easy to test, chang
 
 ## Rules
 
+### User choice
+
+The architecture is the user's choice, not the AI's:
+
+1. **Check the project first.** If the project already follows an architecture, stay consistent with it. Never re-architect existing code without an explicit user request.
+2. **Check the recorded choice.** If `.nyawit-skill/config.md` has an `architecture: ...` line, that is the user's recorded choice — follow it without asking again.
+3. **Ask the user.** For a new project with no recorded choice, offer the options below with their trade-offs, wait for the user's decision, then record it in `.nyawit-skill/config.md` so the next task does not ask again.
+
+| Choice | Best for | Trade-off |
+|---|---|---|
+| **mvvm** | Most apps; screens with observable state | Simple and familiar; complex interaction ordering can get tangled |
+| **mvi** | Screens with many interrelated interactions whose ordering must be tracked | Predictable single-state flow; more boilerplate per screen |
+| **clean** | Long-lived products with rich business rules and multiple data sources | Maximum testability and independence; heaviest structure to maintain |
+| **simple** | Small apps, prototypes, CLI tools | Fastest to write; logic and UI blur together as it grows |
+
+Default recommendation if the user delegates the decision: **mvvm** with the layer separation below, moving to **mvi** only for screens that need it.
+
 ### Layer separation
 
 - Separate three layers: **presentation** (UI and ViewModel), **domain** (business models, use cases, repository interfaces), **data** (repository implementations, API, database, mappers).
@@ -161,6 +178,7 @@ _state.update { it.copy(count = it.count + 1) }
 
 ## Checklist
 
+- [ ] The architecture was the user's choice: existing project pattern, recorded config (`architecture`), or asked and recorded in `.nyawit-skill/config.md`.
 - [ ] Presentation/domain/data layers separated; domain is framework-free.
 - [ ] UI does not call APIs/databases and contains no business logic.
 - [ ] Data flows one way: event → ViewModel → state → UI.

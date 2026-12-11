@@ -2,6 +2,11 @@
 
 All notable changes to Nyawit Skill are documented here.
 
+## [1.3.0] - 2026-12-12
+
+- User choice at every stage: every core and platform module now has a "User choice" section. Code style, project structure, architecture, DI, logging, UI, networking, database, serialization, testing, version policy, and fix mode are the user's decision — the AI follows the project pattern or the recorded choice in `.nyawit-skill/config.md`, otherwise it must ask with trade-offs and record the answer.
+- Installer flags for every stage: `--di`, `--arch`, `--style`, `--structure`, `--logging`, `--testing`, `--doubles`, `--ui`, `--networking`, `--database`, `--serialization`, plus `--set key=value` for any config key.
+
 ## [1.2.0] - 2026-12-12
 
 - Full English: README, SKILL.md, INSTALL.md, CONTRIBUTING.md, all core modules, all platform modules, and installer messages.

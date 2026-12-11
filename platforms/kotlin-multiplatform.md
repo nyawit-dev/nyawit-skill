@@ -4,6 +4,23 @@ KMP shares business logic across platforms without forcing a shared UI. This mod
 
 ## Rules
 
+### User choice
+
+The shared-vs-native UI and database is the **user's choice**, not the AI's unilateral decision:
+
+1. **Check the project first.** If the project already uses an approach, follow it. Never migrate without an explicit user request.
+2. **Check the recorded choice.** If `.nyawit-skill/config.md` contains `shared-ui: yes|no` and/or `database: sqldelight|room`, follow it without asking again.
+3. **Ask the user.** If neither exists, offer the options below with their trade-offs, wait for the user's decision, then record it in `.nyawit-skill/config.md` so later tasks do not ask again.
+
+| Choice | Best for | Trade-off |
+|---|---|---|
+| **Shared UI** (`shared-ui: yes`) | Small teams wanting one UI codebase (e.g. Compose Multiplatform) | Less duplicated UI; platform look-and-feel needs deliberate adaptation |
+| **Native UI per platform** (`shared-ui: no`) | Apps where native feel is a priority | Best platform experience; UI is written more than once |
+| **SQLDelight** | Shared database code across targets | Type-safe SQL generated for multiplatform; SQL-first workflow to learn |
+| **Room (KMP)** | Teams already invested in Room/AndroidX | Familiar Room APIs; multiplatform support and setup must be verified per target |
+
+Default if the user delegates the decision: share logic always; ask about shared UI rather than assuming, and use SQLDelight for a shared database.
+
 ### Shared code boundaries
 
 - Put in `commonMain`: business logic, domain models, repositories, use cases, validation, and state management. This is what is most valuable to share.
@@ -115,3 +132,4 @@ kotlin {
 - [ ] Targets are declared explicitly according to real needs.
 - [ ] Logic is tested in `commonTest`; CI builds at least one non-Android target.
 - [ ] Platform errors are translated into domain errors at the repository boundary.
+- [ ] The choice was the user's: existing project pattern, recorded config in `.nyawit-skill/config.md`, or asked, decided, and recorded — not decided unilaterally.

@@ -4,6 +4,25 @@ CLIs and libraries are products other people use from their terminal and from th
 
 ## Rules
 
+### User choice
+
+The CLI framework and publishing target is the **user's choice**, not the AI's unilateral decision:
+
+1. **Check the project first.** If the project already uses an approach, follow it. Never migrate without an explicit user request.
+2. **Check the recorded choice.** If `.nyawit-skill/config.md` contains `cli-framework: clikt|manual` and/or `publishing: maven-central|github-packages|private|none`, follow it without asking again.
+3. **Ask the user.** If neither exists, offer the options below with their trade-offs, wait for the user's decision, then record it in `.nyawit-skill/config.md` so later tasks do not ask again.
+
+| Choice | Best for | Trade-off |
+|---|---|---|
+| **Clikt** | CLIs that will grow subcommands/options | Mature parsing, help, and completion; another dependency |
+| **Manual parsing** | Tiny, throwaway, or dependency-free tools | Zero dependencies; help/errors/validation are hand-rolled |
+| **Maven Central** | Public libraries for the whole ecosystem | Maximum reach; release signing and namespace requirements |
+| **GitHub Packages** | Libraries shared within GitHub-based teams | Easy with GitHub Actions; consumers need GitHub authentication |
+| **Private repository** | Internal/company libraries | Access control; infrastructure to run or pay for |
+| **No publishing** (`publishing: none`) | Apps/CLIs distributed as binaries only | Nothing to maintain; no library reuse |
+
+Default if the user delegates the decision: Clikt for a growing CLI; ask about the publishing target rather than assuming, defaulting to Maven Central only for a genuinely public library.
+
 ### CLI structure
 
 - Keep the `main` function thin: parse arguments, call the logic, determine the exit code. Core logic lives in classes/functions that can be tested without running a process.
@@ -127,3 +146,4 @@ kotlin {
 - [ ] Semantic versioning is strict; deprecation precedes removal.
 - [ ] KDoc is complete for the public API; the README has a working example.
 - [ ] Maven publishing runs from tagged CI, artifacts are signed, the CHANGELOG is maintained.
+- [ ] The choice was the user's: existing project pattern, recorded config in `.nyawit-skill/config.md`, or asked, decided, and recorded — not decided unilaterally.

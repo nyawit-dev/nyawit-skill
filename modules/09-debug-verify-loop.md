@@ -4,6 +4,21 @@ Professional debugging is a systematic process, not guesswork. This module gover
 
 ## Rules
 
+### User choice
+
+The fix mode is the **user's choice**, not the AI's unilateral decision:
+
+1. **Check the project first.** If the project already uses an approach, follow it. Never migrate without an explicit user request.
+2. **Check the recorded choice.** If `.nyawit-skill/config.md` contains `fix-mode: ask|auto`, follow it without asking again.
+3. **Ask the user.** If neither exists, offer the options below with their trade-offs, wait for the user's decision, then record it in `.nyawit-skill/config.md` so later tasks do not ask again.
+
+| Choice | Best for | Trade-off |
+|---|---|---|
+| **Ask** (`fix-mode: ask`) | Large, risky, behavior-changing, or ambiguous fixes | The user approves the proposed fix before it is applied; slower, but no surprises. Trivial, obvious fixes may still be applied and reported |
+| **Auto** (`fix-mode: auto`) | Users who want fixes applied immediately | Faster flow; the user reviews after the fact, so the report and evidence must be especially clear |
+
+Default if the user delegates the decision: `ask` for large or risky changes; apply and report trivial fixes directly. In both modes, verification evidence is mandatory.
+
 ### Read the error properly
 
 - Read the error message from the **first line**: the exception type and its message usually already name the cause.
@@ -118,3 +133,4 @@ Second example — the app crashes only on a user's device:
 - [ ] The original reproduction steps were re-tested and proven correct.
 - [ ] The completion claim comes with concrete evidence (commands and results), not assumptions.
 - [ ] Blockers are reported with evidence and clear needs, without inventing status.
+- [ ] The choice was the user's: existing project pattern, recorded config in `.nyawit-skill/config.md`, or asked, decided, and recorded — not decided unilaterally.

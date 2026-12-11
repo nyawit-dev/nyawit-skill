@@ -4,6 +4,23 @@ This module governs project layout so it stays easy for humans and AI to navigat
 
 ## Rules
 
+### User choice
+
+The project structure is the user's choice, not the AI's:
+
+1. **Check the project first.** If the project already has an established structure, follow it. Never restructure or re-modularize an existing project without an explicit user request.
+2. **Check the recorded choice.** If `.nyawit-skill/config.md` has a `project-structure: ...` line, that is the user's recorded choice — follow it without asking again.
+3. **Ask the user.** For a new project with no recorded choice, offer the options below with their trade-offs, wait for the user's decision, then record it in `.nyawit-skill/config.md` so the next task does not ask again.
+
+| Choice | Best for | Trade-off |
+|---|---|---|
+| **feature-first** | Apps that will grow feature by feature | Everything for one feature sits together; shared code needs a clear `core` home |
+| **layer-first** | Small apps and teams used to classic MVC/MVVM layouts | Familiar and simple at first; one feature ends up scattered across distant folders |
+| **multi-module** | Large apps, long build times, strict feature boundaries | Fast incremental builds, enforced boundaries; more build configuration to maintain |
+| **single-module** | Small apps, prototypes, CLI tools, libraries | Simplest setup; no compile-time boundaries as the code grows |
+
+Default recommendation if the user delegates the decision: **feature-first** in a single module, splitting into **multi-module** only when build times or team size demand it.
+
 ### General principles
 
 - Group code **by feature** (feature-based), not by technical layer, for application projects. All files for one feature live close together.
@@ -161,6 +178,7 @@ actual class FileStorage {
 
 ## Checklist
 
+- [ ] The project structure was the user's choice: existing project pattern, recorded config (`project-structure`), or asked and recorded in `.nyawit-skill/config.md`.
 - [ ] Code grouped by feature; shared code lives in `core`/`shared`.
 - [ ] No circular dependencies, and features do not import other features directly.
 - [ ] Package names are lowercase reverse-domain; module names are lowercase and hyphenated.

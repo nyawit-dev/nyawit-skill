@@ -12,7 +12,7 @@ This module governs how objects receive their dependencies across all Kotlin fra
 - Hidden service locators are forbidden: calling `ServiceLocator.get()`, `KoinJavaComponent.get()`, or a global singleton from the middle of business logic. Dependencies must be visible in the constructor.
 - Do not inject something that is not used, and do not inject the whole container into a class.
 
-### Choosing the approach — the user's choice
+### User choice
 
 The DI approach is determined by the user. The AI's job is to offer the options with their trade-offs, not to decide alone:
 

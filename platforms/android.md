@@ -4,6 +4,23 @@ A guide specific to modern Android apps: Jetpack Compose with Material 3, ViewMo
 
 ## Rules
 
+### User choice
+
+The UI toolkit and navigation approach is the **user's choice**, not the AI's unilateral decision:
+
+1. **Check the project first.** If the project already uses an approach, follow it. Never migrate without an explicit user request.
+2. **Check the recorded choice.** If `.nyawit-skill/config.md` contains `ui: compose|views` and/or `navigation: ...`, follow it without asking again.
+3. **Ask the user.** If neither exists, offer the options below with their trade-offs, wait for the user's decision, then record it in `.nyawit-skill/config.md` so later tasks do not ask again.
+
+| Choice | Best for | Trade-off |
+|---|---|---|
+| **Compose** | New Android UI and most ongoing development | Modern declarative UI and Material 3; team must know Compose state patterns |
+| **Views (XML)** | Maintaining an existing View-based app | No migration cost; slower to build modern, dynamic UI |
+| **Navigation Compose** | Compose apps needing a standard back stack | Type-safe routes and official support; another dependency and route model to learn |
+| **Manual / Fragment navigation** | Small apps or existing Fragment architecture | Full control and no new dependency; back-stack bugs become your responsibility |
+
+Default if the user delegates the decision: Compose with type-safe Navigation Compose for new work; follow the existing toolkit/navigation in an existing app.
+
 ### UI with Compose and Material 3
 
 - Build new UI with **Jetpack Compose + Material 3**. XML/View is only for maintaining legacy code.
@@ -105,3 +122,4 @@ class ProfileViewModel(private val repository: UserRepository) : ViewModel() {
 - [ ] `targetSdk` up to date; tested across varied APIs and screen sizes.
 - [ ] Accessibility: contentDescription, 48dp touch targets, sufficient contrast.
 - [ ] Every data screen has clear loading, empty, and error states.
+- [ ] The choice was the user's: existing project pattern, recorded config in `.nyawit-skill/config.md`, or asked, decided, and recorded — not decided unilaterally.

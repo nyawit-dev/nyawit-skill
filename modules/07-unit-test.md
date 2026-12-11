@@ -4,6 +4,24 @@ Unit tests prove the logic is correct and guard later changes from breaking what
 
 ## Rules
 
+### User choice
+
+The test framework and test-double style is the **user's choice**, not the AI's unilateral decision:
+
+1. **Check the project first.** If the project already uses an approach, follow it. Never migrate without an explicit user request.
+2. **Check the recorded choice.** If `.nyawit-skill/config.md` contains `testing: junit|kotest` and/or `test-doubles: fake|mockk|mockito`, follow it without asking again.
+3. **Ask the user.** If neither exists, offer the options below with their trade-offs, wait for the user's decision, then record it in `.nyawit-skill/config.md` so later tasks do not ask again.
+
+| Choice | Best for | Trade-off |
+|---|---|---|
+| **JUnit** | Most Kotlin/Android/JVM projects | Ubiquitous tooling and examples; more boilerplate than Kotest |
+| **Kotest** | Teams wanting expressive specs and property testing | Rich matchers/spec styles; extra learning curve and setup |
+| **Fake** test doubles | Repositories, gateways, and stateful collaborators | Survives refactors and behaves like the real thing; more code to maintain |
+| **MockK** | Verifying interactions in Kotlin code | Kotlin-idiomatic mocking; brittle if overused |
+| **Mockito** | JVM projects already standardized on Mockito | Mature Java ecosystem; less natural with Kotlin final classes/coroutines |
+
+Default if the user delegates the decision: JUnit with fakes, using MockK only to verify interactions that genuinely matter.
+
 ### Pattern and naming
 
 - Structure every test in three clear stages: **Arrange–Act–Assert** or **Given–When–Then**. Separate stages with a blank line or a short comment.
@@ -128,3 +146,4 @@ fun `retry succeeds on the second attempt`() = runTest {
 - [ ] No flaky tests; tests are deterministic with no network or real time.
 - [ ] Core logic coverage above 80% without forcing 100% across the whole project.
 - [ ] Tests run automatically in CI on every push/PR.
+- [ ] The choice was the user's: existing project pattern, recorded config in `.nyawit-skill/config.md`, or asked, decided, and recorded — not decided unilaterally.

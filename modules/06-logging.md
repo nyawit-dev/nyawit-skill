@@ -4,6 +4,23 @@ Good logging makes bugs in users' hands traceable without guesswork. This module
 
 ## Rules
 
+### User choice
+
+The logging library is the **user's choice**, not the AI's unilateral decision:
+
+1. **Check the project first.** If the project already uses an approach, follow it. Never migrate without an explicit user request.
+2. **Check the recorded choice.** If `.nyawit-skill/config.md` contains `logging: kermit|timber|slf4j|napier`, follow it without asking again.
+3. **Ask the user.** If neither exists, offer the options below with their trade-offs, wait for the user's decision, then record it in `.nyawit-skill/config.md` so later tasks do not ask again.
+
+| Choice | Best for | Trade-off |
+|---|---|---|
+| **Kermit** | Kotlin Multiplatform and shared code | One API across targets; another dependency in pure Android/JVM projects |
+| **Timber** | Pure Android apps | Simple and familiar on Android; Android-only |
+| **SLF4J** (+ Logback) | JVM servers (Ktor, Spring) | Standard JVM ecosystem and configuration; JVM-only |
+| **Napier** | Kotlin Multiplatform projects preferring its API | Lightweight multiplatform logging; smaller ecosystem than Kermit |
+
+Default if the user delegates the decision: Kermit for multiplatform/shared code, SLF4J for JVM servers, Timber for pure Android.
+
 ### Choose the library by platform
 
 - Use **Kermit** (`co.touchlab:kermit`) for Kotlin Multiplatform and shared code. One API for Android, iOS, desktop, and web.
@@ -128,3 +145,4 @@ class App : Application() {
 - [ ] Tag/logger per class or feature, not one global tag.
 - [ ] Verbose/debug logs are off in release builds; server level is set through configuration.
 - [ ] Release error logs reach a monitored place, with rotation/retention on servers.
+- [ ] The choice was the user's: existing project pattern, recorded config in `.nyawit-skill/config.md`, or asked, decided, and recorded — not decided unilaterally.

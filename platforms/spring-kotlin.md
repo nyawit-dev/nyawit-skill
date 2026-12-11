@@ -4,6 +4,23 @@ Spring Boot remains the top choice at many companies; Kotlin makes it more conci
 
 ## Rules
 
+### User choice
+
+The web stack and serialization is the **user's choice**, not the AI's unilateral decision:
+
+1. **Check the project first.** If the project already uses an approach, follow it. Never migrate without an explicit user request.
+2. **Check the recorded choice.** If `.nyawit-skill/config.md` contains `spring-web: mvc|webflux` and/or `serialization: jackson|kotlinx`, follow it without asking again.
+3. **Ask the user.** If neither exists, offer the options below with their trade-offs, wait for the user's decision, then record it in `.nyawit-skill/config.md` so later tasks do not ask again.
+
+| Choice | Best for | Trade-off |
+|---|---|---|
+| **Spring MVC** (`spring-web: mvc`) | Most CRUD/business APIs and blocking JDBC/JPA stacks | Mature, simple threading model; one thread per request |
+| **WebFlux** (`spring-web: webflux`) | High-concurrency, streaming, or fully reactive stacks | Efficient under load; reactive programming complexity, and blocking calls must never sneak in |
+| **Jackson** | Default Spring Boot JSON handling | Best Spring integration; needs the Kotlin module configured correctly |
+| **kotlinx.serialization** | Kotlin-first DTOs shared with other Kotlin targets | Compile-time and multiplatform; less seamless Spring integration |
+
+Default if the user delegates the decision: Spring MVC with Jackson (Kotlin module), unless there is a concrete reactive requirement.
+
 ### Layer structure
 
 - Separate **controller** (HTTP), **service** (business logic and transactions), and **repository** (data, Spring Data JPA/JDBC). Controllers do not access repositories directly.
@@ -143,3 +160,4 @@ class OrderControllerTest(@Autowired val mockMvc: MockMvc) {
 - [ ] Configuration is strongly typed; secrets come from the environment and never enter the repo.
 - [ ] Errors are centralized via `@RestControllerAdvice` with a consistent format.
 - [ ] Layered tests: service unit tests, `@WebMvcTest`+MockMvc, `@SpringBootTest` sparingly.
+- [ ] The choice was the user's: existing project pattern, recorded config in `.nyawit-skill/config.md`, or asked, decided, and recorded — not decided unilaterally.

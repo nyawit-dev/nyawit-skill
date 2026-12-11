@@ -4,6 +4,26 @@ Ktor is a lightweight, coroutine-native Kotlin server framework. This module gov
 
 ## Rules
 
+### User choice
+
+The database, serialization, and authentication approach is the **user's choice**, not the AI's unilateral decision:
+
+1. **Check the project first.** If the project already uses an approach, follow it. Never migrate without an explicit user request.
+2. **Check the recorded choice.** If `.nyawit-skill/config.md` contains `database: exposed|none`, `serialization: kotlinx|jackson`, and/or `auth: ...`, follow it without asking again.
+3. **Ask the user.** If neither exists, offer the options below with their trade-offs, wait for the user's decision, then record it in `.nyawit-skill/config.md` so later tasks do not ask again.
+
+| Choice | Best for | Trade-off |
+|---|---|---|
+| **Exposed** | Servers that need a relational database | Kotlin-idiomatic SQL/DAO access; migrations and pooling still need care |
+| **No database** (`database: none`) | Stateless APIs, proxies, or external-service front ends | Simplest operations; no persistence of your own |
+| **kotlinx.serialization** | Kotlin-first APIs and multiplatform DTOs | Compile-time, Kotlin-native; stricter about model annotations |
+| **Jackson** | Interop with existing JVM/Jackson ecosystems | Very flexible and familiar on JVM; reflection/module configuration pitfalls |
+| **JWT auth** (`auth: jwt`) | Stateless APIs and mobile clients | Scales without server sessions; revocation needs extra design |
+| **Session auth** (`auth: session`) | Browser-based apps | Easy revocation and cookie flow; server-side session storage required |
+| **OAuth/OIDC** (`auth: oauth`) | Delegating identity to an external provider | No password handling of your own; provider integration complexity |
+
+Default if the user delegates the decision: Exposed when persistence is needed, kotlinx.serialization, and JWT for APIs / sessions for browser apps.
+
 ### Project structure and routing
 
 - Separate the layers: `routes` (HTTP), `service` (business logic), `repository` (data), `model` (DTOs and domain). Routes do not access the database directly.
@@ -131,3 +151,4 @@ fun main() {
 - [ ] Secrets and configuration come from the environment, not hardcoded/committed.
 - [ ] There is a `/health` endpoint; deployment is HTTPS behind a reverse proxy, as a non-root user.
 - [ ] Routes are tested with `testApplication`, including error paths.
+- [ ] The choice was the user's: existing project pattern, recorded config in `.nyawit-skill/config.md`, or asked, decided, and recorded — not decided unilaterally.

@@ -25,13 +25,13 @@ No npm account needed — the package is distributed straight from GitHub.
 
 The installer copies the skill into `.nyawit-skill/` in your project and automatically links it from `AGENTS.md`. To update: `bunx github:nyawit-dev/nyawit-skill update` (add `--global` for a global install).
 
-Your dependency injection approach is your choice, recorded at install time, and the AI must follow it:
+**Every decision stage is your choice** — code style, project structure, architecture, dependency injection, logging, UI toolkit, networking, database, serialization, testing, version policy. Record your choices at install time and the AI must follow them:
 
 ```bash
-bunx github:nyawit-dev/nyawit-skill --di koin   # choices: koin | hilt | manual | kodein
+bunx github:nyawit-dev/nyawit-skill --di koin --arch mvvm --style ktlint --logging kermit --ui compose
 ```
 
-The choice is recorded in `.nyawit-skill/config.md`. If you do not choose at install time, the AI will ask for your preference before writing DI code instead of deciding on its own.
+Choices are recorded in `.nyawit-skill/config.md`. Anything you do not choose, the AI must ask about — offering the options with their trade-offs — instead of deciding on its own. Every module lists the choices for its stage.
 
 Manual installation is also supported, **global** (install once for all projects) or **per project** (inside the repo, good for teams):
 
