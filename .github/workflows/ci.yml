@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  structure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Periksa struktur skill
+        run: |
+          set -e
+          for f in SKILL.md README.md INSTALL.md LICENSE CONTRIBUTING.md; do
+            test -f "$f" || { echo "Hilang: $f"; exit 1; }
+          done
+          for f in modules/*.md platforms/*.md; do
+            grep -q "^## Aturan" "$f" || { echo "$f: tidak ada bagian Aturan"; exit 1; }
+            grep -q "^## Contoh" "$f" || { echo "$f: tidak ada bagian Contoh"; exit 1; }
+            grep -q "^## Checklist" "$f" || { echo "$f: tidak ada bagian Checklist"; exit 1; }
+          done
+          echo "Struktur skill lengkap: $(ls modules/*.md platforms/*.md | wc -l) modul/platform."
