@@ -20,6 +20,17 @@ bunx nyawit-skill update            # project
 bunx nyawit-skill update --global   # global
 ```
 
+### Memilih dependency injection
+
+Pendekatan DI adalah pilihanmu, bukan keputusan AI. Catat pilihanmu saat memasang:
+
+```bash
+bunx nyawit-skill --di koin     # pilihan: koin | hilt | manual | kodein
+npx nyawit-skill --di hilt
+```
+
+Pilihan dicatat di `.nyawit-skill/config.md` (atau `~/.nyawit-skill/config.md` untuk global) dan AI wajib mengikutinya. Mengganti pilihan cukup jalankan lagi dengan nilai baru. Kalau belum ada pilihan tercatat dan project belum memakai DI apa pun, AI akan menawarkan pilihan beserta trade-off-nya dan menunggu keputusanmu.
+
 Kalau paketnya belum ada di registry npm, ambil langsung dari GitHub:
 
 ```bash

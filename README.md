@@ -23,6 +23,14 @@ npx nyawit-skill --global
 
 Installer-nya menyalin skill ke `.nyawit-skill/` di project kamu dan otomatis menghubungkannya ke `AGENTS.md`. Untuk memperbarui: `bunx nyawit-skill update` (tambah `--global` untuk pemasangan global).
 
+Pendekatan dependency injection bisa dipilih sendiri saat memasang, dan AI wajib mengikutinya:
+
+```bash
+bunx nyawit-skill --di koin     # pilihan: koin | hilt | manual | kodein
+```
+
+Pilihan itu dicatat di `.nyawit-skill/config.md`. Kalau tidak dipilih saat instalasi, AI akan menanyakan pilihanmu sebelum menulis kode DI — bukan memutuskan sendiri.
+
 Belum terbit di registry npm? Ambil langsung dari GitHub:
 
 ```bash

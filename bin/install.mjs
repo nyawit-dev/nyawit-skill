@@ -3,6 +3,7 @@
 //
 //   nyawit-skill              pasang ke project saat ini (./.nyawit-skill)
 //   nyawit-skill --global     pasang global (~/.nyawit-skill)
+//   nyawit-skill --di koin    catat pilihan dependency injection (koin|hilt|manual|kodein)
 //   nyawit-skill update       perbarui pemasangan project
 //   nyawit-skill update --global
 //   nyawit-skill --help
@@ -21,12 +22,14 @@ function printHelp() {
 Penggunaan:
   nyawit-skill                 Pasang ke project saat ini (./.nyawit-skill)
   nyawit-skill --global        Pasang global (~/.nyawit-skill)
+  nyawit-skill --di <pilihan>  Catat pilihan dependency injection:
+                               koin | hilt | manual | kodein
   nyawit-skill update          Perbarui pemasangan project
   nyawit-skill update --global Perbarui pemasangan global
   nyawit-skill --help          Tampilkan bantuan ini
 
 Contoh lewat Bun / Node:
-  bunx nyawit-skill
+  bunx nyawit-skill --di koin
   npx nyawit-skill --global`);
 }
 
@@ -58,9 +61,31 @@ function linkAgentFile(projectDir) {
   }
 }
 
+const DI_CHOICES = ["koin", "hilt", "manual", "kodein"];
+
+function writeConfig(targetDir, diChoice) {
+  if (!diChoice) return;
+  const configPath = join(targetDir, "config.md");
+  const lines = existsSync(configPath)
+    ? readFileSync(configPath, "utf8").split("\n").filter((l) => !l.startsWith("dependency-injection:"))
+    : ["# Konfigurasi Nyawit Skill", "", "Pilihan pengguna yang harus diikuti AI:", ""];
+  lines.push(`dependency-injection: ${diChoice}`, "");
+  writeFileSync(configPath, lines.join("\n"));
+  console.log(`Pilihan dependency injection dicatat: ${diChoice} (${configPath})`);
+}
+
 const args = process.argv.slice(2);
 const isGlobal = args.includes("--global") || args.includes("-g");
-const command = args.find((a) => !a.startsWith("-")) ?? "install";
+const diIndex = args.findIndex((a) => a === "--di" || a.startsWith("--di="));
+let diChoice = null;
+if (diIndex !== -1) {
+  diChoice = (args[diIndex].includes("=") ? args[diIndex].split("=")[1] : args[diIndex + 1] ?? "").toLowerCase();
+  if (!DI_CHOICES.includes(diChoice)) {
+    console.error(`Pilihan DI tidak dikenal: "${diChoice}". Pilihan yang tersedia: ${DI_CHOICES.join(", ")}`);
+    process.exit(1);
+  }
+}
+const command = args.find((a, i) => !a.startsWith("-") && (diIndex === -1 || i !== diIndex + 1)) ?? "install";
 
 if (args.includes("--help") || args.includes("-h") || command === "help") {
   printHelp();
@@ -76,12 +101,14 @@ if (command !== "install" && command !== "update") {
 if (isGlobal) {
   const target = join(homedir(), ".nyawit-skill");
   installSkill(target);
+  writeConfig(target, diChoice);
   console.log(`Nyawit Skill terpasang global di ${target}`);
   console.log("Arahkan agen AI kamu ke ~/.nyawit-skill/SKILL.md untuk tugas Kotlin.");
 } else {
   const projectDir = process.cwd();
   const target = join(projectDir, ".nyawit-skill");
   installSkill(target);
+  writeConfig(target, diChoice);
   linkAgentFile(projectDir);
   console.log(`Nyawit Skill terpasang di ${target}`);
   console.log("Agen yang membuka project ini akan membaca .nyawit-skill/SKILL.md untuk tugas Kotlin.");

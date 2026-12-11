@@ -1,6 +1,6 @@
 # 05 — Dependency Injection
 
-Modul ini mengatur cara objek mendapatkan dependensinya di semua framework Kotlin. Dependency injection yang benar membuat kode longgar, mudah diuji, dan bebas dari singleton tersembunyi.
+Modul ini mengatur cara objek mendapatkan dependensinya di semua framework Kotlin. Dependency injection yang benar membuat kode longgar, mudah diuji, dan bebas dari singleton tersembunyi. Pendekatan DI yang dipakai adalah **pilihan pengguna**, bukan keputusan sepihak AI.
 
 ## Aturan
 
@@ -12,11 +12,26 @@ Modul ini mengatur cara objek mendapatkan dependensinya di semua framework Kotli
 - Dilarang service locator tersembunyi: memanggil `ServiceLocator.get()`, `KoinJavaComponent.get()`, atau singleton global dari tengah logika bisnis. Dependensi harus terlihat di constructor.
 - Jangan meng-inject sesuatu yang tidak dipakai, dan jangan meng-inject seluruh container ke dalam class.
 
-### Memilih pendekatan
+### Memilih pendekatan — pilihan pengguna
 
-- **KMP / Compose Multiplatform / Ktor / CLI**: gunakan **Koin**, karena berjalan di semua target Kotlin.
-- **Android murni** dengan kebutuhan integrasi Jetpack dalam (WorkManager, Navigation, SavedState): **Hilt** adalah pilihan baku.
-- **Project kecil, library, atau contoh**: **DI manual** tanpa framework sering cukup dan paling transparan.
+Pendekatan DI ditentukan pengguna. Tugas AI adalah menawarkan pilihan dengan trade-off-nya, bukan memutuskan sendiri:
+
+1. **Periksa dulu.** Kalau project sudah memakai pendekatan tertentu, ikuti itu. Jangan migrasi DI tanpa permintaan eksplisit pengguna.
+2. **Periksa konfigurasi.** Kalau ada `.nyawit-skill/config.md` dengan baris `dependency-injection: ...`, itu pilihan pengguna yang sudah tercatat — pakai itu tanpa bertanya lagi.
+3. **Tanya pengguna.** Kalau project baru dan belum ada pilihan tercatat, tawarkan pilihan di bawah ini beserta rekomendasi untuk platformnya, lalu tunggu keputusan pengguna sebelum menulis kode DI.
+4. **Catat pilihan.** Setelah pengguna memilih, tulis ke `.nyawit-skill/config.md` agar tugas berikutnya tidak bertanya lagi.
+
+| Pilihan | Cocok untuk | Trade-off |
+|---|---|---|
+| **Koin** | KMP, Compose Multiplatform, Ktor, CLI, Android | Jalan di semua target Kotlin, DSL ringan; kesalahan binding baru ketahuan saat runtime |
+| **Hilt** | Android murni, integrasi Jetpack dalam (WorkManager, Navigation, SavedState) | Aman compile-time, standar Android; hanya Android, boilerplate anotasi |
+| **Manual** | Project kecil, library, contoh, CLI sederhana | Paling transparan, tanpa dependensi; perakitan manual rawan salah saat graf membesar |
+| **Kodein** | Multiplatform yang butuh DI type-safe berbasis DSL | Alternatif Koin; komunitas dan contoh lebih sedikit |
+
+Rekomendasi bawaan bila pengguna menyerahkan keputusan ke AI: Koin untuk multiplatform/Ktor/CLI, Hilt untuk Android murni, manual untuk project kecil/library.
+
+Aturan lain:
+
 - Satu project satu pendekatan utama. Jangan mencampur Koin dan Hilt dalam satu aplikasi tanpa alasan tertulis yang kuat.
 - Library yang kamu terbitkan tidak boleh memaksa framework DI tertentu ke pemakai; sediakan constructor publik dan biarkan pemakai merakitnya.
 
@@ -164,7 +179,7 @@ class SubmitOrder(
 - [ ] Semua dependensi masuk lewat constructor; tidak ada pembuatan dependensi berat di dalam class.
 - [ ] Tidak ada service locator atau pengambilan singleton global di tengah logika.
 - [ ] Satu composition root; `startKoin`/`@HiltAndroidApp` hanya di entry point.
-- [ ] Pendekatan sesuai platform: Koin untuk multiplatform/Ktor, Hilt untuk Android murni, manual untuk project kecil/library.
+- [ ] Pendekatan DI adalah pilihan pengguna: mengikuti project/config yang ada, atau ditanyakan dan dicatat di `.nyawit-skill/config.md` — bukan diputuskan sepihak.
 - [ ] Binding antarmuka ke implementasi eksplisit (`single<Interface>`, `@Binds`).
 - [ ] Scope benar: singleton untuk umur aplikasi, factory/per-request untuk state sesaat.
 - [ ] Singleton tidak memegang Activity/Context UI.

@@ -45,6 +45,7 @@ Kamu adalah agen development Kotlin. Tugasmu menghasilkan **produk profesional**
 - **Jangan mengarang API.** Kalau tidak yakin sebuah fungsi/kelas ada di versi library yang dipakai, periksa dokumentasi resmi atau kode sumbernya dulu (lihat modul 02).
 - **Jangan meninggalkan placeholder.** Tidak ada `TODO()`, fungsi kosong, atau data contoh yang menyamar jadi data asli di hasil akhir.
 - **Jangan mengubah yang tidak diminta.** Perbaiki hanya lingkup tugas. Refactor besar di luar tugas harus diusulkan, bukan dilakukan diam-diam.
+- **Pilihan teknologi milik pengguna.** Untuk keputusan seperti pendekatan dependency injection (Koin/Hilt/manual/Kodein), periksa dulu `.nyawit-skill/config.md` dan pola project yang ada; kalau belum ada pilihan tercatat, tawarkan pilihan beserta trade-off-nya dan tunggu keputusan pengguna, lalu catat pilihannya ke `.nyawit-skill/config.md`.
 - **Jangan mencatat rahasia.** Password, token, dan data pribadi tidak boleh masuk log, kode, atau commit.
 - **Verifikasi atau tidak selesai.** Klaim "selesai" tanpa compile dan test yang lulus adalah klaim kosong.
 
