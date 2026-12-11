@@ -12,7 +12,25 @@ Skill ini tidak terbatas di mobile. Cakupannya **semua framework berbasis Kotlin
 
 ## Instalasi
 
-Bisa dipasang **global** (sekali pasang untuk semua project) atau **per project** (ikut di dalam repo, cocok untuk tim):
+Cara tercepat lewat **Bun** atau **Node**, tanpa clone manual:
+
+```bash
+bunx nyawit-skill            # pasang ke project saat ini
+npx nyawit-skill             # sama, lewat Node
+bunx nyawit-skill --global   # pasang global ke ~/.nyawit-skill
+npx nyawit-skill --global
+```
+
+Installer-nya menyalin skill ke `.nyawit-skill/` di project kamu dan otomatis menghubungkannya ke `AGENTS.md`. Untuk memperbarui: `bunx nyawit-skill update` (tambah `--global` untuk pemasangan global).
+
+Belum terbit di registry npm? Ambil langsung dari GitHub:
+
+```bash
+bunx github:nyawit-dev/nyawit-skill
+npx github:nyawit-dev/nyawit-skill
+```
+
+Cara manual juga tetap didukung, **global** (sekali pasang untuk semua project) atau **per project** (ikut di dalam repo, cocok untuk tim):
 
 ```bash
 # Global

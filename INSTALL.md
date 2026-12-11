@@ -1,5 +1,34 @@
 # Instalasi
 
+Cara tercepat adalah lewat **Bun** atau **Node**. Cara manual (global / per project) juga tetap didukung di bawahnya.
+
+## Cara 0 — Bun / Node (disarankan)
+
+```bash
+bunx nyawit-skill            # pasang ke project saat ini (./.nyawit-skill)
+npx nyawit-skill             # sama, lewat Node
+bunx nyawit-skill --global   # pasang global (~/.nyawit-skill)
+npx nyawit-skill --global
+```
+
+Installer menyalin file skill dan, untuk pemasangan per project, otomatis menambahkan baris penghubung ke `AGENTS.md` (membuatnya kalau belum ada, dan tidak menduplikasi baris kalau sudah ada).
+
+Memperbarui pemasangan:
+
+```bash
+bunx nyawit-skill update            # project
+bunx nyawit-skill update --global   # global
+```
+
+Kalau paketnya belum ada di registry npm, ambil langsung dari GitHub:
+
+```bash
+bunx github:nyawit-dev/nyawit-skill
+npx github:nyawit-dev/nyawit-skill
+```
+
+## Cara manual
+
 Nyawit Skill bisa dipasang dengan dua cara: **global** (sekali pasang, dipakai semua project) atau **per project** (ikut di dalam repo project, jadi seluruh tim dan AI yang membuka project itu langsung memakainya). Keduanya sama-sama resmi didukung.
 
 ## Cara 1 — Global
