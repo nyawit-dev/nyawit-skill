@@ -1,120 +1,120 @@
-# 09 — Loop Debugging dan Verifikasi
+# 09 — Debugging and Verification Loop
 
-Debugging yang profesional adalah proses sistematis, bukan menebak-nebak. Modul ini mengatur alur dari membaca error sampai membuktikan perbaikan benar-benar bekerja sebelum mengklaim selesai.
+Professional debugging is a systematic process, not guesswork. This module governs the flow from reading the error to proving the fix truly works before claiming completion.
 
-## Aturan
+## Rules
 
-### Baca error dengan benar
+### Read the error properly
 
-- Baca pesan error dari **baris pertama**: jenis exception dan pesannya biasanya sudah menyebut penyebabnya.
-- Temukan frame pertama di stack trace yang berasal dari kode sendiri, bukan dari library. Di situlah penyelidikan dimulai.
-- Catat pesan error persisnya sebelum mengubah apa pun. Pesan yang sama setelah perubahan berarti perubahan itu tidak menyentuh penyebabnya.
-- Untuk error compile, perbaiki error pertama dulu lalu compile ulang; error berikutnya sering hanya efek berantai.
-- Jangan mengabaikan warning yang berkaitan dengan area yang sedang dikerjakan.
+- Read the error message from the **first line**: the exception type and its message usually already name the cause.
+- Find the first frame in the stack trace that comes from your own code, not from a library. That is where the investigation starts.
+- Record the exact error message before changing anything. The same message after a change means the change did not touch the cause.
+- For compile errors, fix the first error first and recompile; later errors are often just a cascade effect.
+- Do not ignore warnings related to the area being worked on.
 
-### Reproduksi sebelum memperbaiki
+### Reproduce before fixing
 
-- Reproduksi masalah secara konsisten sebelum mengubah kode: langkah apa, input apa, hasil salahnya apa.
-- Tulis test yang gagal karena bug tersebut bila memungkinkan. Test itu menjadi bukti perbaikan sekaligus penjaga regresi.
-- Jika masalah tidak bisa direproduksi, kumpulkan data dulu (log, versi, perangkat, langkah pengguna) sebelum menyentuh kode.
-- Persempit ruang lingkup: apakah bug terjadi selalu atau kadang, di semua perangkat atau satu, sejak kapan.
+- Reproduce the problem consistently before changing code: which steps, which input, what the wrong result is.
+- Write a test that fails because of the bug where possible. That test becomes both proof of the fix and a regression guard.
+- If the problem cannot be reproduced, gather data first (logs, version, device, user steps) before touching code.
+- Narrow the scope: does the bug happen always or sometimes, on all devices or one, since when.
 
-### Hipotesis satu per satu
+### One hypothesis at a time
 
-- Rumuskan **satu hipotesis** penyebab, lalu uji dengan perubahan atau pemeriksaan terkecil yang bisa membuktikan/menyangkalnya.
-- **Jangan mengubah banyak hal sekaligus.** Jika tiga perubahan dilakukan bersamaan dan bug hilang, tidak ada yang tahu mana yang memperbaikinya — dan mana yang mungkin menimbulkan bug baru.
-- Gunakan log sementara atau breakpoint untuk memeriksa nilai nyata, bukan asumsi tentang nilai.
-- Jika hipotesis salah, kembalikan perubahan percobaan itu sebelum mencoba hipotesis berikutnya. Kode tidak boleh menumpuk sisa eksperimen.
-- Periksa hal membosankan lebih dulu: typo, file yang salah diedit, build lama yang belum ter-refresh, konfigurasi lingkungan, versi dependensi.
+- Formulate **one hypothesis** for the cause, then test it with the smallest change or check that can prove or disprove it.
+- **Do not change many things at once.** If three changes are made together and the bug disappears, nobody knows which one fixed it — or which one may have introduced a new bug.
+- Use temporary logs or breakpoints to check actual values, not assumptions about values.
+- If a hypothesis is wrong, revert that experimental change before trying the next hypothesis. Code must not accumulate leftover experiments.
+- Check the boring things first: typos, the wrong file edited, a stale build that has not refreshed, environment configuration, dependency versions.
 
-### Perubahan terkecil
+### The smallest change
 
-- Perbaiki akar masalah, bukan gejalanya. Menelan exception agar error hilang bukan perbaikan.
-- Buat perubahan sekecil mungkin yang menyelesaikan masalah; refactor besar dipisah ke pekerjaan tersendiri.
-- Jika perbaikan menyentuh perilaku lain, sebutkan dan uji perilaku tersebut juga.
-- Jangan menghapus test yang gagal agar build hijau. Test gagal adalah informasi, bukan gangguan.
+- Fix the root cause, not the symptom. Swallowing an exception so the error disappears is not a fix.
+- Make the smallest change that solves the problem; large refactors are split into their own work.
+- If the fix touches other behavior, name that behavior and test it too.
+- Do not delete a failing test to make the build green. A failing test is information, not a nuisance.
 
-### Verifikasi sebelum klaim selesai
+### Verify before claiming completion
 
-- Setelah perubahan: **compile ulang dan jalankan test terkait**, minimal modul yang diubah, idealnya seluruh unit test.
-- Jalankan ulang langkah reproduksi awal dan buktikan hasilnya sekarang benar.
-- Periksa tidak ada regresi: test lain tetap lulus, alur utama aplikasi tetap jalan.
-- Klaim "selesai" wajib disertai bukti: perintah yang dijalankan dan hasilnya (build sukses, test lulus, output/versi artifact).
-- Jika verifikasi tidak bisa dilakukan (tidak ada perangkat, akses, atau kredensial), katakan dengan jelas apa yang belum terverifikasi dan kenapa.
+- After a change: **recompile and run the related tests**, at minimum the changed module, ideally all unit tests.
+- Re-run the original reproduction steps and prove the result is now correct.
+- Check for regressions: other tests still pass, the app's main flows still work.
+- A claim of "done" must come with evidence: the commands run and their results (successful build, passing tests, artifact output/version).
+- If verification cannot be done (no device, access, or credentials), state clearly what remains unverified and why.
 
-### Kapan berhenti dan melaporkan blocker
+### When to stop and report a blocker
 
-- Berhenti menebak setelah beberapa hipotesis gagal; rangkum yang sudah diketahui dan yang sudah dicoba, lalu laporkan.
-- Laporkan blocker dengan format: masalahnya, bukti yang ada, yang sudah dicoba, dan apa yang dibutuhkan untuk melanjutkan.
-- Jangan mengarang hasil, versi, atau status. "Belum terverifikasi" selalu lebih baik daripada klaim palsu.
-- Jika masalah ternyata di luar kendali (layanan pihak ketiga mati, hardware rusak, akses ditolak), buktikan dengan data lalu serahkan keputusan ke manusia.
+- Stop guessing after several hypotheses fail; summarize what is known and what has been tried, then report.
+- Report blockers in this format: the problem, the available evidence, what has been tried, and what is needed to continue.
+- Do not invent results, versions, or status. "Not yet verified" is always better than a false claim.
+- If the problem turns out to be outside your control (a third-party service is down, hardware is broken, access is denied), prove it with data and hand the decision to a human.
 
-### Alat bantu penyelidikan
+### Investigation tools
 
-- Gunakan log yang sudah ada sebelum menambah log baru; log error yang menyertakan exception dan konteks biasanya sudah menjawab separuh pertanyaan.
-- `git bisect` untuk menemukan commit penyebab regresi bila bug muncul setelah perubahan yang tidak jelas.
-- `git log`/`git blame` pada baris yang bermasalah untuk memahami kenapa kode itu ditulis, sebelum mengubahnya.
-- Profiler dan heap dump untuk masalah performa/memori; jangan menebak bottleneck tanpa pengukuran.
-- Untuk masalah jaringan, periksa status dan body respons mentah (curl/log) sebelum menyalahkan kode klien.
-- Bandingkan lingkungan yang bekerja vs yang gagal: versi aplikasi, versi OS, konfigurasi, data. Perbedaannya sering adalah penyebabnya.
-- Catat temuan selama penyelidikan di issue/PR agar orang berikutnya tidak mengulang jalan buntu yang sama.
+- Use existing logs before adding new ones; error logs that include the exception and context usually answer half the question.
+- `git bisect` to find the commit that caused a regression when a bug appears after an unclear change.
+- `git log`/`git blame` on the problematic lines to understand why the code was written, before changing it.
+- Profiler and heap dump for performance/memory problems; do not guess at bottlenecks without measurement.
+- For network problems, check the raw response status and body (curl/logs) before blaming client code.
+- Compare the working environment vs the failing one: app version, OS version, configuration, data. The difference is often the cause.
+- Record findings during the investigation in the issue/PR so the next person does not repeat the same dead ends.
 
-## Contoh
+## Examples
 
-Alur debugging yang benar untuk error `INSTALL_FAILED_UPDATE_INCOMPATIBLE` saat update aplikasi:
+The correct debugging flow for an `INSTALL_FAILED_UPDATE_INCOMPATIBLE` error when updating an app:
 
-1. **Baca error**: pesan menyebut tanda tangan paket yang terinstal tidak cocok dengan versi baru. Penyebabnya soal signing, bukan kode aplikasi.
-2. **Reproduksi**: instal versi lama, lalu instal versi baru di atasnya — gagal konsisten dengan pesan yang sama.
-3. **Hipotesis**: keystore rilis berubah antar-build. Uji: bandingkan fingerprint sertifikat kedua APK dengan `apksigner verify --print-certs`. Hasil: fingerprint berbeda. Hipotesis terbukti.
-4. **Perubahan terkecil**: pasang satu keystore stabil sebagai secret CI dan buat workflow gagal keras bila secret hilang. Tidak mengubah kode aplikasi sama sekali.
-5. **Verifikasi**: build rilis baru dari CI, periksa fingerprint sama dengan rilis berikutnya, instal di atas versi sebelumnya — berhasil tanpa uninstall.
-6. **Bukti**: laporkan fingerprint, versi yang terinstal, dan hasil instalasi, bukan sekadar "sudah beres".
+1. **Read the error**: the message says the installed package signature does not match the new version. The cause is signing, not app code.
+2. **Reproduce**: install the old version, then install the new version over it — it fails consistently with the same message.
+3. **Hypothesis**: the release keystore changes between builds. Test: compare both APKs' certificate fingerprints with `apksigner verify --print-certs`. Result: the fingerprints differ. Hypothesis proven.
+4. **Smallest change**: install one stable keystore as a CI secret and make the workflow fail hard if the secret is missing. No app code changes at all.
+5. **Verify**: build a new release from CI, check the fingerprint matches the next release, install over the previous version — succeeds without uninstalling.
+6. **Evidence**: report the fingerprint, the installed version, and the installation result, not just "all sorted".
 
 ```text
-// SALAH: menebak dan mengubah banyak hal sekaligus
-"Error-nya mungkin cache. Saya hapus cache, upgrade semua dependensi,
-ganti konfigurasi Gradle, dan refactor repository-nya sekalian."
--> Build hijau, tapi tidak ada yang tahu penyebab aslinya,
-   dan tiga perubahan lain belum teruji dampaknya.
+// WRONG: guessing and changing many things at once
+"The error is probably the cache. I'll clear the cache, upgrade all dependencies,
+change the Gradle configuration, and refactor the repository while I'm at it."
+-> The build is green, but nobody knows the real cause,
+   and the impact of the three other changes is untested.
 
-// BENAR: satu hipotesis, satu perubahan, lalu verifikasi
-"Hipotesis: versi library X 2.0 mengubah format respons.
-Uji: pin versi ke 1.9 hanya di satu modul, jalankan test terkait."
--> Test lulus. Penyebab terkonfirmasi, perbaikan bisa direncanakan
-   dengan benar (adaptasi kode ke format baru), bukan sekadar pin versi.
+// RIGHT: one hypothesis, one change, then verify
+"Hypothesis: library X 2.0 changed the response format.
+Test: pin the version to 1.9 in one module only, run the related tests."
+-> Tests pass. The cause is confirmed, and the fix can be planned
+   properly (adapt the code to the new format), not just a version pin.
 ```
 
 ```kotlin
-// SALAH: menelan exception agar error "hilang"
+// WRONG: swallowing the exception so the error "disappears"
 fun loadUser(): User? = try {
     api.fetchUser()
 } catch (e: Exception) {
-    null // bug disembunyikan, pemanggil tidak tahu apa yang terjadi
+    null // bug hidden, the caller does not know what happened
 }
 
-// BENAR: tangani secara eksplisit dan catat penyebabnya
+// RIGHT: handle it explicitly and log the cause
 fun loadUser(): Result<User> = runCatching { api.fetchUser() }
-    .onFailure { e -> log.e(e) { "Gagal memuat pengguna" } }
+    .onFailure { e -> log.e(e) { "Failed to load user" } }
 ```
 
-Contoh kedua — aplikasi crash hanya di perangkat pengguna:
+Second example — the app crashes only on a user's device:
 
-1. **Kumpulkan data**: minta versi aplikasi, versi Android, dan langkah persis sebelum crash; periksa log crash (stack trace) dari laporan pengguna/Play Console.
-2. **Baca stack trace**: frame pertama dari kode sendiri menunjuk `ProfileViewModel.load()` baris pemanggilan repository; exception `NullPointerException` pada field yang diasumsikan selalu ada.
-3. **Reproduksi**: buat data uji dengan field tersebut kosong — crash terulang konsisten. Tulis unit test yang gagal dengan data itu.
-4. **Hipotesis**: API versi baru kadang tidak mengirim field tersebut. Uji dengan respons contoh dari server: terbukti field bisa absen.
-5. **Perubahan terkecil**: buat field nullable di DTO dan tangani nilai kosong di mapper; tidak mengubah layar lain.
-6. **Verifikasi**: unit test baru lulus, seluruh test modul lulus, langkah reproduksi tidak lagi crash.
-7. **Bukti**: laporkan stack trace awal, test regresi yang ditambahkan, dan hasil menjalankan test.
+1. **Gather data**: ask for the app version, Android version, and the exact steps before the crash; check the crash log (stack trace) from the user report/Play Console.
+2. **Read the stack trace**: the first frame from your own code points to `ProfileViewModel.load()` at the repository call line; a `NullPointerException` on a field assumed to always exist.
+3. **Reproduce**: create test data with that field empty — the crash repeats consistently. Write a unit test that fails with that data.
+4. **Hypothesis**: the new API version sometimes does not send that field. Test with a sample response from the server: proven, the field can be absent.
+5. **Smallest change**: make the field nullable in the DTO and handle the empty value in the mapper; do not change other screens.
+6. **Verify**: the new unit test passes, all module tests pass, the reproduction steps no longer crash.
+7. **Evidence**: report the original stack trace, the regression test added, and the test run results.
 
 ## Checklist
 
-- [ ] Pesan error dibaca dari baris pertama dan frame kode sendiri di stack trace ditemukan.
-- [ ] Masalah direproduksi secara konsisten sebelum kode diubah.
-- [ ] Ada test regresi yang gagal sebelum perbaikan dan lulus sesudahnya, bila memungkinkan.
-- [ ] Hipotesis diuji satu per satu dengan perubahan terkecil; sisa eksperimen dibersihkan.
-- [ ] Perbaikan menyentuh akar masalah, bukan menelan/menyembunyikan error.
-- [ ] Compile dan test terkait dijalankan ulang setelah perubahan.
-- [ ] Langkah reproduksi awal diuji ulang dan terbukti benar.
-- [ ] Klaim selesai disertai bukti konkret (perintah dan hasil), bukan asumsi.
-- [ ] Blocker dilaporkan dengan bukti dan kebutuhan yang jelas, tanpa mengarang status.
+- [ ] The error message was read from the first line and the own-code frame in the stack trace was found.
+- [ ] The problem was reproduced consistently before code was changed.
+- [ ] There is a regression test that fails before the fix and passes after it, where possible.
+- [ ] Hypotheses were tested one at a time with the smallest change; experiment leftovers were cleaned up.
+- [ ] The fix addresses the root cause, not swallowing/hiding the error.
+- [ ] Compilation and related tests were re-run after the change.
+- [ ] The original reproduction steps were re-tested and proven correct.
+- [ ] The completion claim comes with concrete evidence (commands and results), not assumptions.
+- [ ] Blockers are reported with evidence and clear needs, without inventing status.

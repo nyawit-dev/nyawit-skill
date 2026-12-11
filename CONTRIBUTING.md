@@ -1,26 +1,26 @@
-# Kontribusi
+# Contributing
 
-Terima kasih sudah mau membantu Nyawit Skill jadi lebih baik.
+Thanks for helping make Nyawit Skill better.
 
-## Yang paling dibutuhkan
+## What is needed most
 
-- Perbaikan isi modul: aturan yang keliru, contoh yang lebih jelas, checklist yang kurang.
-- Pembaruan versi di `modules/02-latest-docs.md` saat ada rilis stabil baru.
-- Modul platform baru untuk framework Kotlin lain.
-- Perbaikan panduan instalasi di `INSTALL.md`.
+- Module fixes: wrong rules, clearer examples, missing checklist items.
+- Version updates in `modules/02-latest-docs.md` when new stable releases land.
+- New platform modules for other Kotlin frameworks.
+- Installation guide fixes in `INSTALL.md`.
 
-## Aturan menulis modul
+## Writing modules
 
-Setiap modul memakai format yang sama agar mudah diikuti AI model kecil:
+Every module uses the same format so small AI models can follow it easily:
 
-1. **Aturan singkat** — kalimat perintah yang jelas, bukan esai.
-2. **Contoh benar vs salah** — potongan kode pendek yang menunjukkan bedanya.
-3. **Checklist** — daftar periksa di akhir modul.
+1. **Short rules** — clear imperative sentences, not essays.
+2. **Right vs wrong examples** — short code snippets showing the difference.
+3. **Checklist** — a verification list at the end of the module.
 
-Jaga modul tetap ramping. Kalau satu modul mulai membahas dua topik, pecah jadi dua.
+Keep modules lean. If one module starts covering two topics, split it into two.
 
-## Alur kontribusi
+## Contribution flow
 
-1. Fork repo ini, buat branch dari `main`.
-2. Lakukan perubahan. Pastikan setiap modul yang diubah tetap punya bagian Aturan, Contoh, dan Checklist.
-3. Buka pull request dengan ringkasan perubahan dan alasan.
+1. Fork this repo, create a branch from `main`.
+2. Make your change. Make sure every module you touch still has Rules, Examples, and Checklist sections.
+3. Open a pull request summarizing the change and the reason.

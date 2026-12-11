@@ -1,60 +1,60 @@
 # 07 — Unit Test
 
-Unit test membuktikan logika benar dan menjaga perubahan berikutnya tidak merusak yang sudah jalan. Modul ini mengatur pola, penamaan, dan batas cakupan test yang masuk akal untuk produk profesional.
+Unit tests prove the logic is correct and guard later changes from breaking what already works. This module governs patterns, naming, and a sensible coverage scope for a professional product.
 
-## Aturan
+## Rules
 
-### Pola dan penamaan
+### Pattern and naming
 
-- Susun setiap test dalam tiga tahap jelas: **Arrange–Act–Assert** atau **Given–When–Then**. Pisahkan tahap dengan baris kosong atau komentar singkat.
-- Satu test menguji satu perilaku. Jika nama test membutuhkan kata "dan", pecah menjadi dua test.
-- Beri nama test deskriptif yang menjelaskan perilaku, bukan nama fungsi. Gunakan backtick: `` `login gagal menampilkan pesan error` ``.
-- Nama test harus tetap terbaca sebagai kalimat spesifikasi saat test gagal di CI.
-- Test harus deterministik: hasil sama setiap dijalankan, tanpa bergantung pada waktu nyata, jaringan, urutan test, atau data acak tanpa seed.
+- Structure every test in three clear stages: **Arrange–Act–Assert** or **Given–When–Then**. Separate stages with a blank line or a short comment.
+- One test tests one behavior. If the test name needs the word "and", split it into two tests.
+- Give tests descriptive names that explain the behavior, not the function name. Use backticks: `` `failed login shows an error message` ``.
+- Test names must still read as specification sentences when a test fails in CI.
+- Tests must be deterministic: the same result on every run, with no dependence on real time, network, test order, or unseeded random data.
 
 ### Fake vs mock
 
-- **Utamakan fake**: implementasi sederhana dari interface yang berperilaku seperti aslinya (mis. `FakeUserRepository` dengan `MutableStateFlow`). Fake lebih tahan terhadap refactor.
-- Gunakan mock (MockK) hanya untuk memverifikasi interaksi yang memang penting, misalnya memastikan event analytics terkirim.
-- Jangan memock kelas yang sedang ditest, dan jangan memock value object/data class.
-- Jangan memock semua hal sampai test hanya menguji mock-nya sendiri. Jika setup mock lebih panjang dari test-nya, buat fake.
-- Interface yang ditest harus mudah dibuatkan fake: kecil, satu tanggung jawab, tanpa dependensi platform.
+- **Prefer fakes**: a simple implementation of the interface that behaves like the real thing (e.g. `FakeUserRepository` with a `MutableStateFlow`). Fakes survive refactors better.
+- Use mocks (MockK) only to verify interactions that genuinely matter, such as making sure an analytics event was sent.
+- Do not mock the class under test, and do not mock value objects/data classes.
+- Do not mock everything until the test only tests its own mocks. If mock setup is longer than the test, write a fake.
+- Interfaces under test must be easy to fake: small, single responsibility, no platform dependencies.
 
-### Coroutine dan Flow
+### Coroutines and Flow
 
-- Test fungsi `suspend` dengan `runTest` dari `kotlinx-coroutines-test`, bukan `runBlocking`.
-- Gunakan `StandardTestDispatcher` atau `UnconfinedTestDispatcher` secara sadar: `StandardTestDispatcher` untuk mengontrol waktu virtual, `UnconfinedTestDispatcher` untuk eksekusi langsung.
-- Inject dispatcher ke kelas yang ditest (mis. `CoroutineDispatcher` sebagai parameter), jangan hardcode `Dispatchers.IO` di dalam logika.
-- Test `StateFlow`/`Flow` dengan **Turbine** (`app.cash.turbine`): `flow.test { awaitItem() ... }`, dan selalu akhiri dengan `cancelAndIgnoreRemainingEvents()` bila perlu.
-- Manfaatkan waktu virtual `runTest` untuk `delay`: test tidak boleh benar-benar tidur berdetik-detik.
+- Test `suspend` functions with `runTest` from `kotlinx-coroutines-test`, not `runBlocking`.
+- Use `StandardTestDispatcher` or `UnconfinedTestDispatcher` deliberately: `StandardTestDispatcher` to control virtual time, `UnconfinedTestDispatcher` for immediate execution.
+- Inject the dispatcher into the class under test (e.g. `CoroutineDispatcher` as a parameter); do not hardcode `Dispatchers.IO` inside logic.
+- Test `StateFlow`/`Flow` with **Turbine** (`app.cash.turbine`): `flow.test { awaitItem() ... }`, and always finish with `cancelAndIgnoreRemainingEvents()` when needed.
+- Use `runTest` virtual time for `delay`: tests must not actually sleep for seconds.
 
-### Test ViewModel
+### Testing ViewModels
 
-- Test transisi state: state awal → loading → sukses/error. Assert seluruh state, bukan hanya satu field.
-- Test event sekali jalan (navigasi, snackbar) terpisah dari state.
-- ViewModel ditest tanpa UI: panggil fungsi publiknya, amati `StateFlow`-nya dengan Turbine.
-- Gunakan fake repository yang bisa diatur hasilnya (sukses, error, kosong) untuk setiap skenario.
+- Test state transitions: initial state → loading → success/error. Assert the whole state, not just one field.
+- Test one-shot events (navigation, snackbar) separately from state.
+- Test the ViewModel without UI: call its public functions, observe its `StateFlow` with Turbine.
+- Use a fake repository whose result can be configured (success, error, empty) for each scenario.
 
-### Apa yang wajib dan tidak wajib ditest
+### What must and need not be tested
 
-- **Wajib ditest**: logika bisnis, perhitungan, validasi, transisi state ViewModel, pemetaan data (mapper), dan **error path** (gagal jaringan, data kosong, input tidak valid).
-- **Wajib ditest**: setiap bug yang diperbaiki harus punya test regresi yang gagal sebelum perbaikan dan lulus sesudahnya.
-- **Tidak wajib ditest**: getter/setter sepele, data class murni, kode hasil generate, dan detail implementasi library pihak ketiga.
-- UI Compose ditest seperlunya dengan Compose UI Test untuk alur kritis; jangan mengejar cakupan UI 100%.
-- Target cakupan yang masuk akal: logika inti (domain/ViewModel) di atas 80%, project keseluruhan tidak perlu dipaksa 100%. Cakupan adalah alat bantu, bukan tujuan.
-- Test yang flaky (kadang lulus kadang gagal) harus diperbaiki atau dihapus segera; test flaky menghancurkan kepercayaan pada seluruh suite.
+- **Must be tested**: business logic, calculations, validation, ViewModel state transitions, data mapping (mappers), and **error paths** (network failure, empty data, invalid input).
+- **Must be tested**: every fixed bug must have a regression test that fails before the fix and passes after it.
+- **Need not be tested**: trivial getters/setters, pure data classes, generated code, and third-party library implementation details.
+- Test Compose UI as needed with Compose UI Test for critical flows; do not chase 100% UI coverage.
+- A sensible coverage target: core logic (domain/ViewModel) above 80%; the whole project need not be forced to 100%. Coverage is a tool, not a goal.
+- Flaky tests (sometimes pass, sometimes fail) must be fixed or deleted immediately; flaky tests destroy trust in the whole suite.
 
-### Kebersihan test
+### Test hygiene
 
-- Setiap test berdiri sendiri: tidak berbagi state mutable antar-test.
-- Data test dibuat di dalam test atau factory kecil, bukan file raksasa yang dipakai semua test.
-- Assert pesan kegagalan harus jelas. Gunakan assertion library yang terbaca (JUnit assert, Truth, atau Kotest assertions) secara konsisten.
-- Jalankan test di CI pada setiap push/PR. Test yang tidak dijalankan otomatis akan membusuk.
+- Every test stands alone: no shared mutable state between tests.
+- Test data is created inside the test or a small factory, not a giant file shared by all tests.
+- Failure messages must be clear. Use a readable assertion library (JUnit assert, Truth, or Kotest assertions) consistently.
+- Run tests in CI on every push/PR. Tests that do not run automatically will rot.
 
-## Contoh
+## Examples
 
 ```kotlin
-// SALAH: nama tidak jelas, mock berlebihan, tanpa struktur
+// WRONG: unclear name, excessive mocking, no structure
 @Test
 fun testLogin() {
     val repo = mockk<AuthRepository>()
@@ -64,31 +64,31 @@ fun testLogin() {
     assertTrue(vm.state.value is LoginState.Error)
 }
 
-// BENAR: nama deskriptif, fake, Arrange-Act-Assert, Turbine
+// RIGHT: descriptive name, fake, Arrange-Act-Assert, Turbine
 @Test
-fun `login gagal menampilkan pesan error`() = runTest {
+fun `failed login shows an error message`() = runTest {
     // Arrange
     val repository = FakeAuthRepository().apply {
-        loginResult = Result.failure(IOException("jaringan putus"))
+        loginResult = Result.failure(IOException("network disconnected"))
     }
     val viewModel = LoginViewModel(repository)
 
     // Act & Assert
     viewModel.state.test {
         assertEquals(LoginState.Idle, awaitItem())
-        viewModel.login("a@b.com", "rahasia")
+        viewModel.login("a@b.com", "secret")
         assertEquals(LoginState.Loading, awaitItem())
         val error = awaitItem() as LoginState.Error
-        assertEquals("jaringan putus", error.message)
+        assertEquals("network disconnected", error.message)
         cancelAndIgnoreRemainingEvents()
     }
 }
 ```
 
 ```kotlin
-// BENAR: fake sederhana yang berperilaku seperti aslinya
+// RIGHT: a simple fake that behaves like the real thing
 class FakeAuthRepository : AuthRepository {
-    var loginResult: Result<User> = Result.success(User(id = "1", name = "Uji"))
+    var loginResult: Result<User> = Result.success(User(id = "1", name = "Test"))
     var loginCallCount = 0
         private set
 
@@ -100,7 +100,7 @@ class FakeAuthRepository : AuthRepository {
 ```
 
 ```kotlin
-// SALAH: runBlocking dan tidur sungguhan
+// WRONG: runBlocking and real sleeping
 @Test
 fun testDelay() {
     runBlocking {
@@ -109,22 +109,22 @@ fun testDelay() {
     }
 }
 
-// BENAR: runTest dengan waktu virtual, delay tidak menunggu nyata
+// RIGHT: runTest with virtual time, delay does not actually wait
 @Test
-fun `retry berhasil pada percobaan kedua`() = runTest {
-    val result = fetchWithRetry() // di dalamnya ada delay(1_000)
+fun `retry succeeds on the second attempt`() = runTest {
+    val result = fetchWithRetry() // contains delay(1_000) inside
     assertEquals("ok", result)
 }
 ```
 
 ## Checklist
 
-- [ ] Setiap test mengikuti Arrange–Act–Assert / Given–When–Then dan menguji satu perilaku.
-- [ ] Nama test deskriptif sebagai kalimat spesifikasi.
-- [ ] Fake diutamakan; mock hanya untuk verifikasi interaksi penting.
-- [ ] Coroutine ditest dengan `runTest` dan test dispatcher; dispatcher di-inject, tidak di-hardcode.
-- [ ] `StateFlow` ViewModel ditest dengan Turbine, termasuk transisi loading dan error.
-- [ ] Logika, validasi, mapper, dan error path tertest; bug fix disertai test regresi.
-- [ ] Tidak ada test flaky; test deterministik tanpa jaringan dan waktu nyata.
-- [ ] Cakupan logika inti di atas 80% tanpa memaksa 100% di seluruh project.
-- [ ] Test berjalan otomatis di CI pada setiap push/PR.
+- [ ] Every test follows Arrange–Act–Assert / Given–When–Then and tests one behavior.
+- [ ] Test names are descriptive specification sentences.
+- [ ] Fakes are preferred; mocks only for verifying important interactions.
+- [ ] Coroutines are tested with `runTest` and a test dispatcher; the dispatcher is injected, not hardcoded.
+- [ ] ViewModel `StateFlow` is tested with Turbine, including loading and error transitions.
+- [ ] Logic, validation, mappers, and error paths are tested; bug fixes come with a regression test.
+- [ ] No flaky tests; tests are deterministic with no network or real time.
+- [ ] Core logic coverage above 80% without forcing 100% across the whole project.
+- [ ] Tests run automatically in CI on every push/PR.

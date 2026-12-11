@@ -1,98 +1,98 @@
 # 05 — Dependency Injection
 
-Modul ini mengatur cara objek mendapatkan dependensinya di semua framework Kotlin. Dependency injection yang benar membuat kode longgar, mudah diuji, dan bebas dari singleton tersembunyi. Pendekatan DI yang dipakai adalah **pilihan pengguna**, bukan keputusan sepihak AI.
+This module governs how objects receive their dependencies across all Kotlin frameworks. Correct dependency injection keeps code loosely coupled, easy to test, and free of hidden singletons. The DI approach used is the **user's choice**, not a unilateral AI decision.
 
-## Aturan
+## Rules
 
-### Konsep dasar
+### Core concepts
 
-- Dependensi diberikan dari luar lewat constructor. Class tidak membuat sendiri dependensi beratnya (repository, client HTTP, database) di dalam badannya.
-- Programlah terhadap antarmuka, bukan implementasi konkret, untuk dependensi yang punya lebih dari satu implementasi atau perlu diganti saat test.
-- Ada satu **composition root**: satu tempat di awal aplikasi tempat seluruh graf objek dirakit. Di luar itu, tidak ada yang merakit dependensi secara manual.
-- Dilarang service locator tersembunyi: memanggil `ServiceLocator.get()`, `KoinJavaComponent.get()`, atau singleton global dari tengah logika bisnis. Dependensi harus terlihat di constructor.
-- Jangan meng-inject sesuatu yang tidak dipakai, dan jangan meng-inject seluruh container ke dalam class.
+- Dependencies are provided from outside through the constructor. A class does not create its own heavy dependencies (repository, HTTP client, database) inside its body.
+- Program against interfaces, not concrete implementations, for dependencies that have more than one implementation or need replacing in tests.
+- There is one **composition root**: a single place at application startup where the whole object graph is assembled. Outside it, nothing assembles dependencies manually.
+- Hidden service locators are forbidden: calling `ServiceLocator.get()`, `KoinJavaComponent.get()`, or a global singleton from the middle of business logic. Dependencies must be visible in the constructor.
+- Do not inject something that is not used, and do not inject the whole container into a class.
 
-### Memilih pendekatan — pilihan pengguna
+### Choosing the approach — the user's choice
 
-Pendekatan DI ditentukan pengguna. Tugas AI adalah menawarkan pilihan dengan trade-off-nya, bukan memutuskan sendiri:
+The DI approach is determined by the user. The AI's job is to offer the options with their trade-offs, not to decide alone:
 
-1. **Periksa dulu.** Kalau project sudah memakai pendekatan tertentu, ikuti itu. Jangan migrasi DI tanpa permintaan eksplisit pengguna.
-2. **Periksa konfigurasi.** Kalau ada `.nyawit-skill/config.md` dengan baris `dependency-injection: ...`, itu pilihan pengguna yang sudah tercatat — pakai itu tanpa bertanya lagi.
-3. **Tanya pengguna.** Kalau project baru dan belum ada pilihan tercatat, tawarkan pilihan di bawah ini beserta rekomendasi untuk platformnya, lalu tunggu keputusan pengguna sebelum menulis kode DI.
-4. **Catat pilihan.** Setelah pengguna memilih, tulis ke `.nyawit-skill/config.md` agar tugas berikutnya tidak bertanya lagi.
+1. **Check first.** If the project already uses a particular approach, follow it. Never migrate DI without an explicit user request.
+2. **Check the configuration.** If `.nyawit-skill/config.md` exists with a `dependency-injection: ...` line, that is the user's recorded choice — use it without asking again.
+3. **Ask the user.** If it is a new project with no recorded choice, offer the options below with a recommendation for the platform, then wait for the user's decision before writing DI code.
+4. **Record the choice.** Once the user chooses, write it to `.nyawit-skill/config.md` so the next task does not ask again.
 
-| Pilihan | Cocok untuk | Trade-off |
+| Choice | Good for | Trade-off |
 |---|---|---|
-| **Koin** | KMP, Compose Multiplatform, Ktor, CLI, Android | Jalan di semua target Kotlin, DSL ringan; kesalahan binding baru ketahuan saat runtime |
-| **Hilt** | Android murni, integrasi Jetpack dalam (WorkManager, Navigation, SavedState) | Aman compile-time, standar Android; hanya Android, boilerplate anotasi |
-| **Manual** | Project kecil, library, contoh, CLI sederhana | Paling transparan, tanpa dependensi; perakitan manual rawan salah saat graf membesar |
-| **Kodein** | Multiplatform yang butuh DI type-safe berbasis DSL | Alternatif Koin; komunitas dan contoh lebih sedikit |
+| **Koin** | KMP, Compose Multiplatform, Ktor, CLI, Android | Runs on all Kotlin targets, lightweight DSL; binding errors surface only at runtime |
+| **Hilt** | Pure Android, deep Jetpack integration (WorkManager, Navigation, SavedState) | Compile-time safe, the Android standard; Android-only, annotation boilerplate |
+| **Manual** | Small projects, libraries, examples, simple CLIs | Most transparent, no dependencies; manual assembly gets error-prone as the graph grows |
+| **Kodein** | Multiplatform needing type-safe DSL-based DI | A Koin alternative; smaller community and fewer examples |
 
-Rekomendasi bawaan bila pengguna menyerahkan keputusan ke AI: Koin untuk multiplatform/Ktor/CLI, Hilt untuk Android murni, manual untuk project kecil/library.
+Default recommendation if the user leaves the decision to the AI: Koin for multiplatform/Ktor/CLI, Hilt for pure Android, manual for small projects/libraries.
 
-Aturan lain:
+Other rules:
 
-- Satu project satu pendekatan utama. Jangan mencampur Koin dan Hilt dalam satu aplikasi tanpa alasan tertulis yang kuat.
-- Library yang kamu terbitkan tidak boleh memaksa framework DI tertentu ke pemakai; sediakan constructor publik dan biarkan pemakai merakitnya.
+- One project, one primary approach. Do not mix Koin and Hilt in one application without a strong written reason.
+- A library you publish must not force a particular DI framework on its users; provide public constructors and let users assemble it themselves.
 
 ### Koin
 
-- Definisikan binding dalam `module { }` per fitur/layer, misalnya `dataModule`, `domainModule`, `featureHomeModule`.
-- Gunakan `single { }` untuk objek berumur aplikasi (client HTTP, database, repository), `factory { }` untuk objek baru tiap permintaan, dan `viewModel { }` untuk ViewModel.
-- Gunakan `bind` untuk mengikat implementasi ke antarmukanya: `single<ItemRepository> { ItemRepositoryImpl(get()) }`.
-- Panggil `startKoin { modules(...) }` satu kali di entry point aplikasi (Application class Android, `main()` Ktor/desktop/CLI).
-- Di Compose, ambil ViewModel dengan `koinViewModel()`; di kode non-Compose, utamakan constructor injection dan biarkan Koin yang mengisi lewat `get()` di dalam definisi module saja.
-- Beri `named("...")` qualifier bila ada dua binding bertipe sama, misalnya dua `CoroutineDispatcher` berbeda.
+- Define bindings in `module { }` per feature/layer, e.g. `dataModule`, `domainModule`, `featureHomeModule`.
+- Use `single { }` for application-lifetime objects (HTTP client, database, repository), `factory { }` for a new object per request, and `viewModel { }` for ViewModels.
+- Use `bind` to bind an implementation to its interface: `single<ItemRepository> { ItemRepositoryImpl(get()) }`.
+- Call `startKoin { modules(...) }` once at the application entry point (Android Application class, `main()` for Ktor/desktop/CLI).
+- In Compose, obtain ViewModels with `koinViewModel()`; in non-Compose code, prefer constructor injection and let Koin fill it via `get()` inside module definitions only.
+- Add a `named("...")` qualifier when two bindings share a type, e.g. two different `CoroutineDispatcher`s.
 
 ### Hilt (Android)
 
-- Anotasi Application dengan `@HiltAndroidApp`, Activity/Fragment dengan `@AndroidEntryPoint`, ViewModel dengan `@HiltViewModel` dan `@Inject constructor`.
-- Binding antarmuka ke implementasi memakai `@Binds` di module abstrak; penyediaan objek dari library pihak ketiga memakai `@Provides`.
-- Gunakan qualifier (`@IoDispatcher`, `@ApplicationContext`) untuk membedakan binding bertipe sama.
-- Scope mengikuti komponen Hilt: `@Singleton` untuk umur aplikasi, `@ViewModelScoped` untuk umur ViewModel, `@ActivityRetainedScoped` bila perlu bertahan melewati rotasi.
-- Jangan memakai field injection (`@Inject lateinit var`) di class biasa; itu hanya untuk class yang dibuat framework (Activity, Fragment, Service, Worker).
+- Annotate the Application with `@HiltAndroidApp`, Activities/Fragments with `@AndroidEntryPoint`, ViewModels with `@HiltViewModel` and `@Inject constructor`.
+- Bind interfaces to implementations with `@Binds` in an abstract module; provide third-party library objects with `@Provides`.
+- Use qualifiers (`@IoDispatcher`, `@ApplicationContext`) to distinguish bindings of the same type.
+- Scope follows Hilt components: `@Singleton` for application lifetime, `@ViewModelScoped` for ViewModel lifetime, `@ActivityRetainedScoped` when it must survive rotation.
+- Do not use field injection (`@Inject lateinit var`) in ordinary classes; that is only for framework-created classes (Activity, Fragment, Service, Worker).
 
-### DI manual
+### Manual DI
 
-- Rakit graf objek di composition root, misalnya class `AppContainer` yang dibuat di `main()` atau Application, lalu teruskan dependensi lewat constructor.
-- Pendekatan ini wajib dipahami sebelum memakai framework: framework DI hanya mengotomatiskan perakitan yang sama.
-- Cocok untuk CLI, library, dan aplikasi kecil; bila graf membesar dan perakitan manual mulai rawan salah, migrasi ke Koin/Hilt.
+- Assemble the object graph at the composition root, e.g. an `AppContainer` class created in `main()` or the Application, then pass dependencies through constructors.
+- This approach must be understood before using a framework: a DI framework only automates the same assembly.
+- Suitable for CLIs, libraries, and small applications; when the graph grows and manual assembly gets error-prone, migrate to Koin/Hilt.
 
-### Scope dan lifecycle
+### Scope and lifecycle
 
-- Umur dependensi tidak boleh lebih panjang dari yang memakainya secara tidak sengaja. Objek berumur aplikasi tidak boleh memegang Activity/Context UI — itu kebocoran memori.
-- Di Android, inject `applicationContext`, bukan Activity context, ke singleton.
-- Objek per-request di server (Ktor) dibuat per panggilan (`factory`/scope request), bukan singleton yang menyimpan state pengguna.
-- Tutup sumber daya yang membuka koneksi (client HTTP, database) saat aplikasi berhenti, terutama di server dan CLI.
-- Untuk test, ganti binding dengan fake lewat module test (Koin `loadKoinModules`/override, Hilt `@TestInstallIn`, atau konstruksi manual). Kode produksi tidak boleh diubah demi test.
+- A dependency's lifetime must not accidentally exceed its user's. Application-lifetime objects must not hold an Activity/UI Context — that is a memory leak.
+- On Android, inject `applicationContext`, not an Activity context, into singletons.
+- Per-request objects on a server (Ktor) are created per call (`factory`/request scope), not singletons holding user state.
+- Close resources that open connections (HTTP client, database) when the application stops, especially on servers and CLIs.
+- For tests, replace bindings with fakes via test modules (Koin `loadKoinModules`/override, Hilt `@TestInstallIn`, or manual construction). Production code must not be changed for tests.
 
-## Contoh
+## Examples
 
 ```kotlin
-// SALAH: class membuat dependensinya sendiri dan mengambil
-// singleton global dari tengah logika — tidak bisa diuji
+// WRONG: class creates its own dependencies and grabs a
+// global singleton mid-logic — untestable
 class HomeViewModel : ViewModel() {
     private val repository = ItemRepositoryImpl(ApiClient.create())
     fun load() {
         val logger = ServiceLocator.get<Logger>()
-        logger.log("memuat")
+        logger.log("loading")
     }
 }
 
-// BENAR: semua dependensi masuk lewat constructor
+// RIGHT: all dependencies come through the constructor
 class HomeViewModel(
     private val getItems: GetItems,
     private val logger: Logger,
 ) : ViewModel() {
     fun load() {
-        logger.log("memuat")
+        logger.log("loading")
     }
 }
 ```
 
 ```kotlin
-// BENAR: Koin — module per layer, binding ke antarmuka,
-// startKoin satu kali di entry point
+// RIGHT: Koin — module per layer, binding to interface,
+// startKoin once at the entry point
 val dataModule = module {
     single { HttpClient(CIO) { install(ContentNegotiation) { json() } } }
     single { ItemApi(get()) }
@@ -107,7 +107,7 @@ val homeModule = module {
     viewModel { HomeViewModel(get(), get()) }
 }
 
-// Di Application (Android) atau main() (Ktor/desktop/CLI)
+// In the Application (Android) or main() (Ktor/desktop/CLI)
 fun initDi() {
     startKoin {
         modules(dataModule, domainModule, homeModule)
@@ -116,8 +116,8 @@ fun initDi() {
 ```
 
 ```kotlin
-// BENAR: Hilt — @Inject constructor, @Binds untuk antarmuka,
-// qualifier untuk dispatcher
+// RIGHT: Hilt — @Inject constructor, @Binds for the interface,
+// qualifier for the dispatcher
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val getItems: GetItems,
@@ -137,16 +137,16 @@ class ItemRepositoryImpl @Inject constructor(
 ```
 
 ```kotlin
-// SALAH: singleton memegang Activity — kebocoran memori
+// WRONG: singleton holding an Activity — memory leak
 class AnalyticsTracker(private val activity: Activity)
 
-// BENAR: singleton memakai applicationContext
-class AnalyticsTracker(private val context: Context) // diisi applicationContext
+// RIGHT: singleton using applicationContext
+class AnalyticsTracker(private val context: Context) // filled with applicationContext
 ```
 
 ```kotlin
-// BENAR: DI manual — composition root merakit seluruh graf,
-// tanpa framework, transparan untuk project kecil/CLI
+// RIGHT: manual DI — composition root assembles the whole graph,
+// no framework, transparent for small projects/CLIs
 class AppContainer {
     private val httpClient = HttpClient(CIO) {
         install(ContentNegotiation) { json() }
@@ -158,17 +158,17 @@ class AppContainer {
 
 fun main() {
     val container = AppContainer()
-    // teruskan container.getItems ke pemakai lewat constructor
+    // pass container.getItems to consumers through constructors
 }
 ```
 
 ```kotlin
-// SALAH: mengambil dependensi dari container di tengah logika
+// WRONG: pulling a dependency from the container mid-logic
 class SubmitOrder {
     private val repository = KoinJavaComponent.get<ItemRepository>(ItemRepository::class.java)
 }
 
-// BENAR: dependensi terlihat jelas di constructor
+// RIGHT: dependency clearly visible in the constructor
 class SubmitOrder(
     private val repository: ItemRepository,
 )
@@ -176,13 +176,13 @@ class SubmitOrder(
 
 ## Checklist
 
-- [ ] Semua dependensi masuk lewat constructor; tidak ada pembuatan dependensi berat di dalam class.
-- [ ] Tidak ada service locator atau pengambilan singleton global di tengah logika.
-- [ ] Satu composition root; `startKoin`/`@HiltAndroidApp` hanya di entry point.
-- [ ] Pendekatan DI adalah pilihan pengguna: mengikuti project/config yang ada, atau ditanyakan dan dicatat di `.nyawit-skill/config.md` — bukan diputuskan sepihak.
-- [ ] Binding antarmuka ke implementasi eksplisit (`single<Interface>`, `@Binds`).
-- [ ] Scope benar: singleton untuk umur aplikasi, factory/per-request untuk state sesaat.
-- [ ] Singleton tidak memegang Activity/Context UI.
-- [ ] Qualifier dipakai untuk binding bertipe sama.
-- [ ] Test bisa mengganti dependensi dengan fake tanpa mengubah kode produksi.
-- [ ] Sumber daya berkoneksi ditutup saat aplikasi berhenti.
+- [ ] All dependencies come through the constructor; no heavy dependency creation inside classes.
+- [ ] No service locator or global singleton grabs in the middle of logic.
+- [ ] One composition root; `startKoin`/`@HiltAndroidApp` only at the entry point.
+- [ ] The DI approach is the user's choice: following the existing project/config, or asked and recorded in `.nyawit-skill/config.md` — never decided unilaterally.
+- [ ] Interface-to-implementation bindings are explicit (`single<Interface>`, `@Binds`).
+- [ ] Scopes are correct: singleton for application lifetime, factory/per-request for transient state.
+- [ ] Singletons do not hold an Activity/UI Context.
+- [ ] Qualifiers used for same-type bindings.
+- [ ] Tests can replace dependencies with fakes without changing production code.
+- [ ] Connection-holding resources are closed when the application stops.

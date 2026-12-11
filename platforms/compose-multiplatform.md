@@ -1,68 +1,68 @@
 # Platform — Compose Multiplatform
 
-Compose Multiplatform berbagi UI antara Android, iOS, desktop, dan web dari satu basis kode Kotlin. Modul ini mengatur batas UI bersama dan penyesuaian per platform.
+Compose Multiplatform shares UI between Android, iOS, desktop, and web from a single Kotlin codebase. This module governs the boundaries of shared UI and per-platform adaptation.
 
-## Aturan
+## Rules
 
-### UI bersama, pengalaman per platform
+### Shared UI, per-platform experience
 
-- Taruh composable, tema, dan state UI di `commonMain`. Logika tetap di lapisan domain/ViewModel bersama.
-- **Jangan memaksakan pola interaksi satu platform ke platform lain.** Navigasi bawah cocok di ponsel; di desktop, sidebar dan menu bar lebih wajar. Sediakan varian layout berdasarkan ukuran jendela, bukan berdasarkan nama platform semata.
-- Gunakan layout adaptif: satu kolom di layar sempit, dua kolom (daftar-detail) di layar lebar.
-- Perbedaan platform yang tidak bisa dibagi (file picker, notifikasi, berbagi) diabstraksikan lewat interface dan diimplementasikan per target.
-- Gunakan Material 3 dari Compose Multiplatform agar tampilan konsisten; sesuaikan tipografi dan kepadatan untuk desktop.
+- Put composables, theme, and UI state in `commonMain`. Logic stays in the shared domain/ViewModel layer.
+- **Do not force one platform's interaction patterns onto another.** Bottom navigation suits phones; on desktop, a sidebar and menu bar are more natural. Provide layout variants based on window size, not merely on platform name.
+- Use adaptive layouts: one column on narrow screens, two columns (list-detail) on wide screens.
+- Platform differences that cannot be shared (file picker, notifications, sharing) are abstracted behind interfaces and implemented per target.
+- Use Material 3 from Compose Multiplatform for a consistent look; adjust typography and density for desktop.
 
-### State dan navigasi
+### State and navigation
 
-- State hoisting tetap berlaku: composable menerima state dan callback; ViewModel bersama memegang `StateFlow`.
-- Navigasi memakai library multiplatform (Navigation Compose KMP atau Decompose) dengan route type-safe.
-- Back stack dan tombol/gesture kembali harus berperilaku benar di Android dan iOS; di desktop sediakan tombol kembali yang terlihat.
-- Simpan state yang harus bertahan dari perubahan ukuran jendela/rotasi di ViewModel, bukan di `remember` biasa.
+- State hoisting still applies: composables receive state and callbacks; the shared ViewModel holds the `StateFlow`.
+- Navigation uses a multiplatform library (Navigation Compose KMP or Decompose) with type-safe routes.
+- The back stack and back button/gesture must behave correctly on Android and iOS; on desktop, provide a visible back button.
+- Keep state that must survive window size changes/rotation in the ViewModel, not in plain `remember`.
 
 ### Resources
 
-- Gunakan **Compose Multiplatform resources** (`Res.drawable`, `Res.string`) untuk gambar, ikon, dan string bersama.
-- String UI tidak hardcode di composable; masukkan ke resources agar bisa diterjemahkan.
-- Font bersama didaftarkan lewat resources dan dipakai di tema.
-- Periksa ukuran aset: gambar besar untuk desktop tidak perlu ikut ke aplikasi ponsel bila bisa dipisah per target.
+- Use **Compose Multiplatform resources** (`Res.drawable`, `Res.string`) for shared images, icons, and strings.
+- UI strings are not hardcoded in composables; put them in resources so they can be translated.
+- Shared fonts are registered through resources and used in the theme.
+- Check asset sizes: large images for desktop do not need to ship in the phone app if they can be split per target.
 
-### Desktop dan web
+### Desktop and web
 
-- Di desktop, atur `Window` dengan judul, ikon, ukuran awal, dan ukuran minimum yang masuk akal.
-- Dukung keyboard: fokus terlihat, Tab berpindah logis, shortcut umum (mis. Ctrl/Cmd+S) untuk aksi utama.
-- Di web (Wasm/JS), perhatikan waktu muat awal dan ukuran bundle; tampilkan indikator loading.
-- Uji aplikasi di setiap target yang dirilis, bukan hanya Android. Perbedaan rendering dan input nyata adanya.
+- On desktop, configure the `Window` with a title, icon, initial size, and a sensible minimum size.
+- Support the keyboard: visible focus, logical Tab order, common shortcuts (e.g. Ctrl/Cmd+S) for primary actions.
+- On web (Wasm/JS), watch initial load time and bundle size; show a loading indicator.
+- Test the app on every released target, not only Android. Rendering and input differences are real.
 
-### Kualitas
+### Quality
 
-- Sediakan preview untuk composable bersama dengan data contoh.
-- Aksesibilitas tetap wajib di semua target: label semantik, kontras, target sentuh/klik cukup besar.
-- Hindari API Compose Android-only di `commonMain` (mis. `LocalContext`); gunakan abstraksi.
-- Versi Compose Multiplatform dan Kotlin harus pasangan yang kompatibel; kelola lewat version catalog.
+- Provide previews for shared composables with sample data.
+- Accessibility remains mandatory on all targets: semantic labels, contrast, sufficiently large touch/click targets.
+- Avoid Android-only Compose APIs in `commonMain` (e.g. `LocalContext`); use abstractions.
+- The Compose Multiplatform and Kotlin versions must be a compatible pair; manage them through the version catalog.
 
-## Contoh
+## Examples
 
 ```kotlin
-// SALAH: LocalContext (Android-only) di commonMain
+// WRONG: LocalContext (Android-only) in commonMain
 @Composable
 fun ShareButton(text: String) {
-    val context = LocalContext.current // tidak ada di iOS/desktop
-    Button(onClick = { shareText(context, text) }) { Text("Bagikan") }
+    val context = LocalContext.current // does not exist on iOS/desktop
+    Button(onClick = { shareText(context, text) }) { Text("Share") }
 }
 
-// BENAR: kemampuan platform diabstraksikan, disuntikkan dari luar
+// RIGHT: platform capability abstracted, injected from outside
 interface Sharer {
     fun share(text: String)
 }
 
 @Composable
 fun ShareButton(text: String, sharer: Sharer) {
-    Button(onClick = { sharer.share(text) }) { Text("Bagikan") }
+    Button(onClick = { sharer.share(text) }) { Text("Share") }
 }
 ```
 
 ```kotlin
-// BENAR: layout adaptif berdasarkan lebar jendela
+// RIGHT: adaptive layout based on window width
 @Composable
 fun OrdersScreen(state: OrdersUiState, onOrderClick: (Long) -> Unit) {
     BoxWithConstraints {
@@ -79,7 +79,7 @@ fun OrdersScreen(state: OrdersUiState, onOrderClick: (Long) -> Unit) {
 ```
 
 ```kotlin
-// BENAR: entry point desktop dengan window yang layak
+// RIGHT: desktop entry point with a proper window
 fun main() = application {
     Window(
         onCloseRequest = ::exitApplication,
@@ -92,7 +92,7 @@ fun main() = application {
 ```
 
 ```kotlin
-// BENAR: string dan gambar dari resources bersama
+// RIGHT: strings and images from shared resources
 @Composable
 fun EmptyOrders() {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -107,12 +107,12 @@ fun EmptyOrders() {
 
 ## Checklist
 
-- [ ] Composable, tema, dan state UI di `commonMain`; logika di ViewModel/domain bersama.
-- [ ] Layout adaptif per ukuran jendela; pola interaksi disesuaikan per platform.
-- [ ] Kemampuan platform diabstraksikan lewat interface, bukan API platform di kode bersama.
-- [ ] Navigasi multiplatform type-safe; perilaku back benar di semua target.
-- [ ] String/gambar/font lewat Compose resources, tidak hardcode.
-- [ ] Desktop: window berjudul, ukuran minimum, dukungan keyboard.
-- [ ] Web: indikator loading dan ukuran bundle diperhatikan.
-- [ ] Setiap target rilis diuji langsung, bukan hanya Android.
-- [ ] Versi Kotlin dan Compose Multiplatform kompatibel lewat version catalog.
+- [ ] Composables, theme, and UI state are in `commonMain`; logic is in the shared ViewModel/domain.
+- [ ] Layouts adapt to window size; interaction patterns are adjusted per platform.
+- [ ] Platform capabilities are abstracted behind interfaces, not platform APIs in shared code.
+- [ ] Navigation is multiplatform and type-safe; back behavior is correct on all targets.
+- [ ] Strings/images/fonts go through Compose resources, not hardcoded.
+- [ ] Desktop: titled window, minimum size, keyboard support.
+- [ ] Web: loading indicator and bundle size are considered.
+- [ ] Every released target is tested directly, not only Android.
+- [ ] Kotlin and Compose Multiplatform versions are compatible via the version catalog.

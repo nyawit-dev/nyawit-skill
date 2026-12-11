@@ -1,52 +1,52 @@
 # Platform — Ktor Server
 
-Ktor adalah framework server Kotlin yang ringan dan coroutine-native. Modul ini mengatur struktur routing, plugin wajib, penanganan error, dan deployment yang aman.
+Ktor is a lightweight, coroutine-native Kotlin server framework. This module governs routing structure, mandatory plugins, error handling, and secure deployment.
 
-## Aturan
+## Rules
 
-### Struktur project dan routing
+### Project structure and routing
 
-- Pisahkan lapisan: `routes` (HTTP), `service` (logika bisnis), `repository` (data), `model` (DTO dan domain). Route tidak mengakses database langsung.
-- Kelompokkan route per fitur dalam fungsi ekstensi (`fun Route.orderRoutes(service: OrderService)`) dan daftarkan di `Application.module()`.
-- Gunakan routing terstruktur dengan `route("/api/v1/orders") { ... }`; versi API ada di path sejak awal.
-- Validasi input di batas route (path param, query, body) sebelum masuk service. Input tidak valid menghasilkan `400`, bukan exception mentah.
-- DTO request/response terpisah dari model domain dan entitas database. Jangan mengekspos entitas database langsung sebagai JSON.
+- Separate the layers: `routes` (HTTP), `service` (business logic), `repository` (data), `model` (DTOs and domain). Routes do not access the database directly.
+- Group routes per feature in extension functions (`fun Route.orderRoutes(service: OrderService)`) and register them in `Application.module()`.
+- Use structured routing with `route("/api/v1/orders") { ... }`; the API version is in the path from the start.
+- Validate input at the route boundary (path params, query, body) before it enters the service. Invalid input produces `400`, not a raw exception.
+- Request/response DTOs are separate from domain models and database entities. Do not expose database entities directly as JSON.
 
-### Plugin wajib
+### Mandatory plugins
 
-- **ContentNegotiation** dengan kotlinx.serialization JSON untuk semua body.
-- **StatusPages** untuk penanganan error terpusat: exception diterjemahkan menjadi response error yang konsisten.
-- **CallLogging** untuk mencatat method, path, status, dan durasi; jangan mencatat body atau header sensitif.
-- **Authentication** (JWT/session) untuk endpoint terlindungi; endpoint publik dinyatakan eksplisit, bukan karena lupa.
-- Tambahkan **CORS** hanya bila ada klien browser, dengan origin yang dibatasi, bukan `anyHost()` di produksi.
-- Pasang plugin di `Application.module()`, bukan tersebar di route.
+- **ContentNegotiation** with kotlinx.serialization JSON for all bodies.
+- **StatusPages** for centralized error handling: exceptions are translated into consistent error responses.
+- **CallLogging** to record method, path, status, and duration; do not log bodies or sensitive headers.
+- **Authentication** (JWT/session) for protected endpoints; public endpoints are declared explicitly, not by oversight.
+- Add **CORS** only when there is a browser client, with restricted origins, not `anyHost()` in production.
+- Install plugins in `Application.module()`, not scattered across routes.
 
-### Error response konsisten
+### Consistent error responses
 
-- Semua error memakai format yang sama, misalnya `{ "error": { "code": "ORDER_NOT_FOUND", "message": "..." } }`.
-- Petakan exception domain ke status HTTP yang tepat: tidak ditemukan `404`, konflik `409`, tidak terautentikasi `401`, tidak berwenang `403`, validasi `400`.
-- Error tak terduga menghasilkan `500` dengan pesan generik ke klien; detail dan stack trace hanya di log server.
-- Jangan membocorkan pesan exception internal, query SQL, atau struktur file ke response.
+- All errors use the same format, for example `{ "error": { "code": "ORDER_NOT_FOUND", "message": "..." } }`.
+- Map domain exceptions to the correct HTTP status: not found `404`, conflict `409`, unauthenticated `401`, unauthorized `403`, validation `400`.
+- Unexpected errors produce `500` with a generic message to the client; details and stack traces stay in the server log only.
+- Do not leak internal exception messages, SQL queries, or file structure in responses.
 
-### Database dan konfigurasi
+### Database and configuration
 
-- Akses database dengan **Exposed** (atau library sekelas) di lapisan repository; transaksi dibuka di service/repository, bukan di route.
-- Migrasi skema dikelola alat migrasi (Flyway) dan dijalankan terkontrol, bukan `SchemaUtils.create` diam-diam di produksi.
-- Konfigurasi (port, URL database, secret JWT) dibaca dari **environment variable** atau file konfigurasi di luar repo. Secret tidak pernah hardcode atau ter-commit.
-- Sediakan endpoint health check (`/health`) untuk pemantauan dan load balancer.
-- Batasi ukuran body request dan beri timeout pada panggilan keluar agar server tidak digantung klien.
+- Access the database with **Exposed** (or a library of the same class) in the repository layer; transactions are opened in the service/repository, not in routes.
+- Schema migrations are managed by a migration tool (Flyway) and run in a controlled way, not via `SchemaUtils.create` quietly in production.
+- Configuration (port, database URL, JWT secret) is read from **environment variables** or a configuration file outside the repo. Secrets are never hardcoded or committed.
+- Provide a health check endpoint (`/health`) for monitoring and load balancers.
+- Limit request body size and set timeouts on outgoing calls so the server is not hung by clients.
 
-### Deployment dan pengujian
+### Deployment and testing
 
-- Kemas sebagai fat JAR atau image Docker; jalankan di belakang reverse proxy (Nginx/Caddy) dengan HTTPS.
-- Server berjalan sebagai user non-root; log ke stdout agar dikelola platform.
-- Test route dengan `testApplication` dari Ktor: uji status, body, dan error path tanpa membuka port sungguhan.
-- Test service dengan fake repository; jangan membutuhkan database sungguhan untuk unit test.
+- Package as a fat JAR or Docker image; run behind a reverse proxy (Nginx/Caddy) with HTTPS.
+- The server runs as a non-root user; log to stdout so the platform manages the logs.
+- Test routes with Ktor's `testApplication`: verify status, body, and error paths without opening a real port.
+- Test services with fake repositories; do not require a real database for unit tests.
 
-## Contoh
+## Examples
 
 ```kotlin
-// SALAH: route mengakses database, error bocor, tanpa validasi
+// WRONG: route accesses the database, errors leak, no validation
 fun Route.orderRoutes() {
     get("/orders/{id}") {
         val id = call.parameters["id"]!!
@@ -55,12 +55,12 @@ fun Route.orderRoutes() {
     }
 }
 
-// BENAR: route tipis, service memegang logika, error ditangani StatusPages
+// RIGHT: thin route, service holds the logic, errors handled by StatusPages
 fun Route.orderRoutes(service: OrderService) {
     route("/api/v1/orders") {
         get("/{id}") {
             val id = call.parameters["id"]?.toLongOrNull()
-                ?: throw BadRequestException("id harus angka")
+                ?: throw BadRequestException("id must be a number")
             call.respond(service.getOrder(id))
         }
         post {
@@ -73,7 +73,7 @@ fun Route.orderRoutes(service: OrderService) {
 ```
 
 ```kotlin
-// BENAR: plugin terpusat dan error response konsisten
+// RIGHT: centralized plugins and consistent error responses
 fun Application.module(service: OrderService) {
     install(ContentNegotiation) { json() }
     install(CallLogging)
@@ -81,20 +81,20 @@ fun Application.module(service: OrderService) {
         exception<NotFoundException> { call, cause ->
             call.respond(
                 HttpStatusCode.NotFound,
-                ErrorResponse("NOT_FOUND", cause.message ?: "Tidak ditemukan")
+                ErrorResponse("NOT_FOUND", cause.message ?: "Not found")
             )
         }
         exception<BadRequestException> { call, cause ->
             call.respond(
                 HttpStatusCode.BadRequest,
-                ErrorResponse("BAD_REQUEST", cause.message ?: "Permintaan tidak valid")
+                ErrorResponse("BAD_REQUEST", cause.message ?: "Invalid request")
             )
         }
         exception<Throwable> { call, cause ->
-            call.application.log.error("Error tak terduga", cause)
+            call.application.log.error("Unexpected error", cause)
             call.respond(
                 HttpStatusCode.InternalServerError,
-                ErrorResponse("INTERNAL", "Terjadi kesalahan di server")
+                ErrorResponse("INTERNAL", "An error occurred on the server")
             )
         }
     }
@@ -109,11 +109,11 @@ data class ErrorResponse(val code: String, val message: String)
 ```
 
 ```kotlin
-// BENAR: konfigurasi dari environment, secret tidak hardcode
+// RIGHT: configuration from the environment, secrets not hardcoded
 fun main() {
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
     val jwtSecret = System.getenv("JWT_SECRET")
-        ?: error("JWT_SECRET wajib diatur lewat environment")
+        ?: error("JWT_SECRET must be set via the environment")
     embeddedServer(Netty, port = port) {
         module(orderService = buildOrderService(jwtSecret))
     }.start(wait = true)
@@ -122,12 +122,12 @@ fun main() {
 
 ## Checklist
 
-- [ ] Lapisan routes/service/repository terpisah; route tidak menyentuh database.
-- [ ] Routing terstruktur per fitur dengan versi API di path.
-- [ ] Plugin terpasang terpusat: ContentNegotiation, StatusPages, CallLogging, Authentication.
-- [ ] Error response satu format; status HTTP tepat; detail internal tidak bocor.
-- [ ] DTO terpisah dari entitas database; input divalidasi di batas route.
-- [ ] Database lewat Exposed di repository; migrasi terkontrol.
-- [ ] Secret dan konfigurasi dari environment, tidak hardcode/ter-commit.
-- [ ] Ada `/health`; deployment HTTPS di belakang reverse proxy, user non-root.
-- [ ] Route ditest dengan `testApplication`, termasuk error path.
+- [ ] Routes/service/repository layers are separate; routes do not touch the database.
+- [ ] Routing is structured per feature with the API version in the path.
+- [ ] Plugins are installed centrally: ContentNegotiation, StatusPages, CallLogging, Authentication.
+- [ ] Error responses use one format; HTTP statuses are correct; internal details do not leak.
+- [ ] DTOs are separate from database entities; input is validated at the route boundary.
+- [ ] The database is accessed via Exposed in the repository; migrations are controlled.
+- [ ] Secrets and configuration come from the environment, not hardcoded/committed.
+- [ ] There is a `/health` endpoint; deployment is HTTPS behind a reverse proxy, as a non-root user.
+- [ ] Routes are tested with `testApplication`, including error paths.

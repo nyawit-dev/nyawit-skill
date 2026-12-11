@@ -1,56 +1,56 @@
-# 08 — Build, CI, dan Signing
+# 08 — Build, CI, and Signing
 
-Build yang rapi dan rilis yang bisa direproduksi adalah syarat produk profesional. Modul ini mengatur version catalog, GitHub Actions, versioning, dan aturan signing Android yang tidak boleh dilanggar.
+A tidy build and a reproducible release are requirements of a professional product. This module governs the version catalog, GitHub Actions, versioning, and the Android signing rules that must never be violated.
 
-## Aturan
+## Rules
 
-### Gradle dan version catalog
+### Gradle and the version catalog
 
-- Kelola semua versi dependensi di **version catalog** (`gradle/libs.versions.toml`). Jangan menulis versi tersebar di banyak `build.gradle.kts`.
-- Gunakan Gradle Kotlin DSL (`build.gradle.kts`), bukan Groovy, untuk project baru.
-- Satu versi untuk satu library di seluruh project. Konflik versi diselesaikan di catalog, bukan dengan `force` diam-diam.
-- Perbarui dependensi secara berkala dan terpisah dari perubahan fitur, agar sumber masalah jelas bila build rusak.
-- Kunci versi Gradle lewat wrapper (`gradlew`) dan commit wrapper-nya. Semua orang dan CI memakai versi yang sama.
-- Aktifkan configuration cache dan build cache bila project mendukungnya; build lambat membuat orang malas menjalankan test.
+- Manage all dependency versions in the **version catalog** (`gradle/libs.versions.toml`). Do not scatter versions across many `build.gradle.kts` files.
+- Use the Gradle Kotlin DSL (`build.gradle.kts`), not Groovy, for new projects.
+- One version per library across the whole project. Resolve version conflicts in the catalog, not with a silent `force`.
+- Update dependencies regularly and separately from feature changes, so the source of trouble is clear if the build breaks.
+- Pin the Gradle version through the wrapper (`gradlew`) and commit the wrapper. Everyone and CI use the same version.
+- Enable the configuration cache and build cache where the project supports them; slow builds make people reluctant to run tests.
 
-### Build types dan flavor
+### Build types and flavors
 
-- Minimal ada `debug` dan `release`. Build `release` wajib: minify/shrink aktif untuk Android, log debug mati, tanpa debuggable.
-- Tambahkan flavor hanya bila benar-benar ada varian produk (mis. `free`/`paid`, staging/production). Flavor tanpa kebutuhan hanya menambah kompleksitas.
-- Konfigurasi per lingkungan (base URL, API key publik) lewat `buildConfigField`/environment, bukan diubah manual di kode sebelum rilis.
-- Rahasia tidak pernah masuk repo: tidak di kode, tidak di `gradle.properties` yang ter-commit, tidak di file konfigurasi contoh.
+- At minimum, have `debug` and `release`. A `release` build must have: minify/shrink enabled for Android, debug logs off, not debuggable.
+- Add flavors only when there really are product variants (e.g. `free`/`paid`, staging/production). Flavors without a need only add complexity.
+- Per-environment configuration (base URL, public API key) goes through `buildConfigField`/environment, not manual edits in code before a release.
+- Secrets never enter the repo: not in code, not in a committed `gradle.properties`, not in example configuration files.
 
 ### GitHub Actions
 
-- Setiap push dan pull request menjalankan: compile, unit test, dan lint/detekt. PR tidak boleh merge bila CI merah.
-- Pisahkan workflow: `ci.yml` untuk build+test, `release.yml` untuk rilis bertag. Jangan mencampur keduanya.
-- Gunakan cache Gradle di CI agar build cepat, dan kunci versi action yang dipakai (mis. `actions/checkout@v4`).
-- Artifact hasil build (APK/AAB) diunggah sebagai artifact workflow agar bisa diperiksa.
-- Rahasia CI disimpan di GitHub Actions secrets, tidak pernah ditulis di file workflow.
+- Every push and pull request runs: compile, unit tests, and lint/detekt. A PR must not merge while CI is red.
+- Separate the workflows: `ci.yml` for build+test, `release.yml` for tagged releases. Do not mix the two.
+- Use the Gradle cache in CI for fast builds, and pin the action versions used (e.g. `actions/checkout@v4`).
+- Build artifacts (APK/AAB) are uploaded as workflow artifacts so they can be inspected.
+- CI secrets are stored in GitHub Actions secrets, never written in workflow files.
 
-### Signing Android — aturan yang tidak boleh dilanggar
+### Android signing — rules that must never be violated
 
-- **Keystore rilis harus STABIL**: satu keystore yang sama dipakai untuk semua rilis sepanjang umur aplikasi. Simpan sebagai secret (base64) di CI: `KEYSTORE_PATH`/`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
-- **JANGAN PERNAH membuat keystore acak/ephemeral tiap build.** Keystore baru berarti tanda tangan berbeda, dan Android menolak update aplikasi yang sudah terinstal dengan error `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Pengguna terpaksa uninstall dan kehilangan data.
-- **Workflow harus GAGAL KERAS bila secret signing hilang.** Jangan diam-diam jatuh ke debug key atau membuat keystore pengganti. Rilis yang gagal terlihat lebih baik daripada rilis bertanda tangan salah yang terkirim ke pengguna.
-- File keystore dan password-nya **tidak boleh ter-commit ke repo**, termasuk repo privat. Sekali ter-commit, anggap bocor dan buat keystore baru sebelum rilis pertama.
-- Simpan cadangan keystore dan password-nya di tempat aman di luar repo (password manager). Kehilangan keystore berarti tidak bisa lagi merilis update untuk aplikasi yang sama.
-- Verifikasi tanda tangan APK hasil CI sebelum rilis (mis. `apksigner verify --print-certs`) dan catat fingerprint-nya.
-- Untuk Google Play, gunakan Play App Signing bila memungkinkan, tetapi upload key tetap harus stabil dan terjaga.
+- **The release keystore must be STABLE**: the same single keystore is used for every release throughout the app's lifetime. Store it as a secret (base64) in CI: `KEYSTORE_PATH`/`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+- **NEVER create a random/ephemeral keystore on every build.** A new keystore means a different signature, and Android rejects updates to an installed app with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Users are forced to uninstall and lose their data.
+- **The workflow must FAIL HARD if signing secrets are missing.** Do not silently fall back to the debug key or create a replacement keystore. A visibly failed release is better than a wrongly signed release shipped to users.
+- The keystore file and its password **must not be committed to the repo**, including private repos. Once committed, treat it as leaked and create a new keystore before the first release.
+- Keep a backup of the keystore and its password in a safe place outside the repo (a password manager). Losing the keystore means never being able to release updates for the same app again.
+- Verify the signature of the APK produced by CI before release (e.g. `apksigner verify --print-certs`) and record its fingerprint.
+- For Google Play, use Play App Signing where possible, but the upload key must still be stable and protected.
 
-### Versioning dan rilis
+### Versioning and releases
 
-- `versionName` mengikuti semantic versioning yang terbaca manusia (mis. `1.4.2`); naikkan patch untuk bugfix, minor untuk fitur, major untuk perubahan besar.
-- `versionCode` (Android) selalu naik monoton dan tidak pernah dipakai ulang, termasuk untuk rilis yang gagal.
-- Setiap rilis dibuat dari tag Git (mis. `v1.4.2`) yang menunjuk commit yang sama dengan yang dibangun CI. Jangan merilis dari working tree kotor.
-- Rilis harus bisa direproduksi: commit yang sama + perintah yang sama menghasilkan artifact yang setara, tanpa langkah manual tersembunyi.
-- Tulis changelog per rilis: apa yang berubah untuk pengguna, bukan daftar commit mentah.
-- Jangan mengubah isi rilis yang sudah terkirim ke pengguna; perbaiki dengan rilis versi baru.
+- `versionName` follows human-readable semantic versioning (e.g. `1.4.2`); bump patch for bugfixes, minor for features, major for large changes.
+- `versionCode` (Android) always increases monotonically and is never reused, including for failed releases.
+- Every release is made from a Git tag (e.g. `v1.4.2`) pointing at the same commit CI built. Do not release from a dirty working tree.
+- Releases must be reproducible: the same commit + the same command produce an equivalent artifact, with no hidden manual steps.
+- Write a changelog per release: what changed for users, not a raw list of commits.
+- Do not modify the contents of a release already shipped to users; fix it with a new version release.
 
-## Contoh
+## Examples
 
 ```toml
-# BENAR: gradle/libs.versions.toml — satu sumber versi
+# RIGHT: gradle/libs.versions.toml — a single source of versions
 [versions]
 kotlin = "2.1.0"
 compose-bom = "2025.01.00"
@@ -62,16 +62,16 @@ compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-
 ```
 
 ```yaml
-# SALAH: membuat keystore baru tiap build — update pengguna akan ditolak
-- name: Buat keystore
+# WRONG: creating a new keystore on every build — user updates will be rejected
+- name: Create keystore
   run: |
     keytool -genkeypair -keystore release.jks -alias app \
       -storepass acak123 -keypass acak123 -dname "CN=App" -validity 10000
 ```
 
 ```yaml
-# BENAR: keystore stabil dari secret, gagal keras bila secret hilang
-- name: Siapkan signing dari secret
+# RIGHT: stable keystore from secrets, fail hard if secrets are missing
+- name: Set up signing from secrets
   env:
     KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
     KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -80,8 +80,8 @@ compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-
   run: |
     if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] \
        || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
-      echo "::error::Secret signing tidak lengkap. Rilis dibatalkan."
-      echo "Jangan membuat keystore ephemeral: update akan ditolak INSTALL_FAILED_UPDATE_INCOMPATIBLE."
+      echo "::error::Signing secrets are incomplete. Release cancelled."
+      echo "Do not create an ephemeral keystore: updates will be rejected with INSTALL_FAILED_UPDATE_INCOMPATIBLE."
       exit 1
     fi
     echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
@@ -89,7 +89,7 @@ compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-
 ```
 
 ```kotlin
-// BENAR: signing config membaca dari environment, bukan hardcode
+// RIGHT: signing config reads from the environment, not hardcoded
 android {
     signingConfigs {
         create("release") {
@@ -114,7 +114,7 @@ android {
 ```
 
 ```yaml
-# BENAR: CI build + test pada setiap push/PR (.github/workflows/ci.yml)
+# RIGHT: CI build + test on every push/PR (.github/workflows/ci.yml)
 name: CI
 on: [push, pull_request]
 jobs:
@@ -132,12 +132,12 @@ jobs:
 
 ## Checklist
 
-- [ ] Semua versi dependensi di `gradle/libs.versions.toml`; wrapper Gradle ter-commit.
-- [ ] Build release: minify aktif, log debug mati, tidak debuggable.
-- [ ] Flavor hanya bila ada varian produk nyata; rahasia tidak masuk repo.
-- [ ] CI menjalankan compile + test + lint pada setiap push/PR dan memblokir merge bila merah.
-- [ ] Keystore rilis stabil, disimpan sebagai secret CI, tidak ter-commit, ada cadangan aman.
-- [ ] Tidak ada pembuatan keystore ephemeral di workflow mana pun.
-- [ ] Workflow rilis gagal keras bila secret signing hilang, bukan memakai debug key diam-diam.
-- [ ] `versionCode` selalu naik; `versionName` semver; rilis dari tag Git dengan changelog.
-- [ ] Tanda tangan artifact rilis diverifikasi sebelum dikirim ke pengguna.
+- [ ] All dependency versions in `gradle/libs.versions.toml`; Gradle wrapper committed.
+- [ ] Release build: minify on, debug logs off, not debuggable.
+- [ ] Flavors only for real product variants; no secrets in the repo.
+- [ ] CI runs compile + test + lint on every push/PR and blocks merging while red.
+- [ ] Release keystore is stable, stored as a CI secret, not committed, with a safe backup.
+- [ ] No ephemeral keystore creation in any workflow.
+- [ ] The release workflow fails hard if signing secrets are missing, instead of silently using the debug key.
+- [ ] `versionCode` always increases; `versionName` is semver; releases come from a Git tag with a changelog.
+- [ ] Release artifact signatures are verified before shipping to users.

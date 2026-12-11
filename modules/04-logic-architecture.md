@@ -1,76 +1,76 @@
-# 04 — Logika dan Arsitektur
+# 04 — Logic and Architecture
 
-Modul ini mengatur bagaimana logika bisnis disusun agar mudah diuji, diubah, dan dipahami, di Android, KMP, Ktor, maupun CLI. Arsitektur yang benar membuat AI model kecil pun sulit membuat kekacauan.
+This module governs how business logic is organized so it is easy to test, change, and understand — on Android, KMP, Ktor, or CLI. The right architecture makes it hard even for a small AI model to create a mess.
 
-## Aturan
+## Rules
 
-### Pemisahan layer
+### Layer separation
 
-- Pisahkan tiga layer: **presentation** (UI dan ViewModel), **domain** (model bisnis, use case, antarmuka repository), **data** (implementasi repository, API, database, mapper).
-- Arah dependensi selalu ke dalam: presentation → domain ← data. Domain tidak mengenal Android, Ktor, Compose, atau framework apa pun.
-- UI tidak boleh memanggil API/database langsung. UI berbicara ke ViewModel; ViewModel ke use case/repository.
-- Logika bisnis tidak boleh tinggal di UI (Composable, Activity, route handler). UI hanya menampilkan state dan meneruskan event.
-- Model DTO dari jaringan dan entity database tidak boleh bocor ke UI. Petakan ke model domain di layer data.
+- Separate three layers: **presentation** (UI and ViewModel), **domain** (business models, use cases, repository interfaces), **data** (repository implementations, API, database, mappers).
+- Dependencies always point inward: presentation → domain ← data. The domain knows nothing about Android, Ktor, Compose, or any framework.
+- The UI must not call APIs/databases directly. The UI talks to the ViewModel; the ViewModel talks to use cases/repositories.
+- Business logic must not live in the UI (Composable, Activity, route handler). The UI only renders state and forwards events.
+- Network DTOs and database entities must not leak into the UI. Map them to domain models in the data layer.
 
-### MVVM dan MVI
+### MVVM and MVI
 
-- Gunakan **MVVM** sebagai pola bawaan: ViewModel memegang state, UI mengamati dan me-render.
-- Gunakan **MVI** (state tunggal + intent/event + reducer) bila layar punya banyak interaksi yang saling terkait dan perlu dilacak urutannya.
-- Satu layar satu ViewModel. ViewModel tidak memegang referensi ke View/Activity/Context UI.
-- ViewModel menerima dependensi lewat constructor (lihat modul 05), bukan membuat sendiri di dalam class.
+- Use **MVVM** as the default pattern: the ViewModel holds state, the UI observes and renders it.
+- Use **MVI** (single state + intent/event + reducer) when a screen has many interrelated interactions whose ordering needs tracking.
+- One screen, one ViewModel. A ViewModel holds no reference to a View/Activity/UI Context.
+- ViewModels receive dependencies through the constructor (see module 05), never create them inside the class.
 
 ### Unidirectional Data Flow (UDF)
 
-- Data mengalir satu arah: event dari UI → ViewModel memproses → state baru → UI me-render ulang.
-- State UI dimodelkan sebagai satu objek immutable, idealnya `sealed interface` atau data class dengan field yang jelas.
-- Event sekali jalan (navigasi, snackbar, toast) dipisahkan dari state, misalnya lewat `Channel`/`SharedFlow` khusus efek.
-- Dilarang mengubah state dari UI secara langsung. UI hanya mengirim event.
+- Data flows one way: UI event → ViewModel processes it → new state → UI re-renders.
+- UI state is modeled as a single immutable object, ideally a `sealed interface` or a data class with clear fields.
+- One-shot events (navigation, snackbar, toast) are separated from state, e.g. via a dedicated effects `Channel`/`SharedFlow`.
+- The UI must never mutate state directly. The UI only sends events.
 
-### State management dengan StateFlow
+### State management with StateFlow
 
-- ViewModel mengekspos `StateFlow<UiState>` read-only; `MutableStateFlow` selalu privat.
-- Perbarui state dengan `update { it.copy(...) }` agar aman dari race condition, bukan membaca lalu menulis ulang secara terpisah.
-- Turunkan state turunan dengan `map` + `stateIn` bila perlu, jangan menduplikasi sumber kebenaran.
-- State awal harus terdefinisi jelas (misalnya `Loading`), bukan null yang ambigu.
+- The ViewModel exposes a read-only `StateFlow<UiState>`; `MutableStateFlow` is always private.
+- Update state with `update { it.copy(...) }` to stay safe from race conditions, not by reading and writing back separately.
+- Derive secondary state with `map` + `stateIn` when needed; do not duplicate the source of truth.
+- The initial state must be clearly defined (e.g. `Loading`), not an ambiguous null.
 
-### Repository dan use case
+### Repository and use cases
 
-- Repository adalah satu-satunya pintu ke data bagi layer di atasnya; ia menyembunyikan sumber data (jaringan, cache, database) di belakang antarmuka domain.
-- Repository memutuskan strategi cache dan sinkronisasi, bukan ViewModel.
-- Use case dibuat bila logika dipakai lebih dari satu tempat atau cukup kompleks untuk diuji sendiri. Satu use case satu aksi, dengan fungsi `operator fun invoke`.
-- Jangan membuat use case yang hanya meneruskan panggilan tanpa logika apa pun secara membabi buta; untuk kasus sederhana, ViewModel boleh langsung memakai repository.
-- Nama use case berbentuk kata kerja + objek: `GetUserProfile`, `SubmitOrder`, `ObserveCartItems`.
+- The repository is the single door to data for the layers above it; it hides the data sources (network, cache, database) behind a domain interface.
+- The repository decides caching and synchronization strategy, not the ViewModel.
+- Create a use case when logic is used in more than one place or is complex enough to test on its own. One use case, one action, with an `operator fun invoke`.
+- Do not blindly create use cases that merely forward a call with no logic; for simple cases, the ViewModel may use the repository directly.
+- Use case names are verb + object: `GetUserProfile`, `SubmitOrder`, `ObserveCartItems`.
 
 ### Error handling
 
-- Kegagalan yang diperkirakan (jaringan putus, data tidak ditemukan, validasi gagal) dimodelkan sebagai nilai, bukan exception yang dilempar menembus layer.
-- Gunakan `Result<T>` bawaan Kotlin atau sealed class hasil khusus domain bila perlu membedakan jenis kegagalan.
-- Exception dari layer data (IOException, HttpException, SQLException) ditangkap di repository dan diterjemahkan ke kegagalan domain. UI tidak boleh mengenal tipe exception data.
-- Pesan error untuk pengguna ditulis dalam bahasa manusia; detail teknis masuk log (lihat modul logging).
-- `CancellationException` selalu dilempar ulang, tidak pernah diubah menjadi error biasa.
-- Dilarang menelan exception dengan blok `catch` kosong.
+- Expected failures (network down, data not found, validation failed) are modeled as values, not exceptions thrown across layers.
+- Use Kotlin's built-in `Result<T>` or a domain-specific sealed result class when failure kinds need distinguishing.
+- Exceptions from the data layer (IOException, HttpException, SQLException) are caught in the repository and translated into domain failures. The UI must not know data-layer exception types.
+- User-facing error messages are written in human language; technical details go to the log (see the logging module).
+- `CancellationException` is always rethrown, never converted into an ordinary error.
+- Never swallow an exception with an empty `catch` block.
 
-### Aturan logika umum
+### General logic rules
 
-- Logika bisnis murni ditulis sebagai fungsi tanpa efek samping agar mudah di-unit-test.
-- Waktu, acak, dan ID dihasilkan lewat dependensi yang bisa diganti saat test (clock, generator), bukan dipanggil statis di tengah logika.
-- Validasi input dilakukan di batas sistem dan di domain; jangan percaya data dari UI maupun jaringan.
-- Hindari singleton global untuk state aplikasi. State bersama dipegang class yang di-inject dengan scope jelas.
+- Pure business logic is written as side-effect-free functions so it is easy to unit test.
+- Time, randomness, and IDs come from replaceable dependencies (clock, generator), not static calls in the middle of logic.
+- Validate input at system boundaries and in the domain; trust neither UI nor network data.
+- Avoid global singletons for application state. Shared state is held by an injected class with a clear scope.
 
-## Contoh
+## Examples
 
 ```kotlin
-// SALAH: UI memanggil API langsung, logika bisnis di Composable,
-// exception data bocor ke UI, state berupa variabel bebas
+// WRONG: UI calls the API directly, business logic in the Composable,
+// data exceptions leak into the UI, state as free variables
 @Composable
 fun HomeScreen() {
     var items by remember { mutableStateOf<List<String>>(emptyList()) }
     LaunchedEffect(Unit) {
         try {
-            val response = ApiClient.get("/items") // jaringan di UI
-            items = response.filter { it.price > 0 }.map { it.name } // logika di UI
+            val response = ApiClient.get("/items") // networking in the UI
+            items = response.filter { it.price > 0 }.map { it.name } // logic in the UI
         } catch (e: IOException) {
-            // UI mengenal exception jaringan
+            // UI knows about network exceptions
         }
     }
     LazyColumn { items(items) { Text(it) } }
@@ -78,8 +78,8 @@ fun HomeScreen() {
 ```
 
 ```kotlin
-// BENAR: UDF penuh — UI hanya render state dan kirim event,
-// logika di ViewModel + use case, error menjadi nilai domain
+// RIGHT: full UDF — UI only renders state and sends events,
+// logic in ViewModel + use case, errors become domain values
 sealed interface HomeUiState {
     data object Loading : HomeUiState
     data class Success(val itemNames: List<String>) : HomeUiState
@@ -101,7 +101,7 @@ class HomeViewModel(
             _state.value = HomeUiState.Loading
             _state.value = getItems().fold(
                 onSuccess = { items -> HomeUiState.Success(items.map { it.name }) },
-                onFailure = { HomeUiState.Error("Gagal memuat data. Coba lagi.") },
+                onFailure = { HomeUiState.Error("Failed to load data. Try again.") },
             )
         }
     }
@@ -119,14 +119,14 @@ fun HomeScreen(viewModel: HomeViewModel) {
 ```
 
 ```kotlin
-// SALAH: repository melempar exception mentah ke atas,
-// DTO jaringan dipakai langsung sebagai model domain
+// WRONG: repository throws raw exceptions upward,
+// network DTO used directly as the domain model
 class ItemRepository(private val api: ItemApi) {
-    suspend fun getItems(): List<ItemDto> = api.fetchItems() // bisa throw apa saja
+    suspend fun getItems(): List<ItemDto> = api.fetchItems() // can throw anything
 }
 
-// BENAR: antarmuka di domain, implementasi di data,
-// exception diterjemahkan menjadi Result, DTO dipetakan ke domain
+// RIGHT: interface in domain, implementation in data,
+// exceptions translated into Result, DTO mapped to domain
 // domain
 interface ItemRepository {
     suspend fun getItems(): Result<List<Item>>
@@ -144,30 +144,30 @@ class ItemRepositoryImpl(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Result.failure(DataException("Gagal mengambil item", e))
+                Result.failure(DataException("Failed to fetch items", e))
             }
         }
 }
 ```
 
 ```kotlin
-// SALAH: state diubah dari banyak tempat tanpa pola,
-// membaca lalu menulis terpisah rawan race condition
+// WRONG: state mutated from many places with no pattern,
+// separate read-then-write is race-prone
 _state.value = _state.value.copy(count = _state.value.count + 1)
 
-// BENAR: update atomik satu arah dari ViewModel
+// RIGHT: atomic one-way update from the ViewModel
 _state.update { it.copy(count = it.count + 1) }
 ```
 
 ## Checklist
 
-- [ ] Layer presentation/domain/data terpisah; domain bebas framework.
-- [ ] UI tidak memanggil API/database dan tidak berisi logika bisnis.
-- [ ] Aliran data satu arah: event → ViewModel → state → UI.
-- [ ] State UI satu objek immutable yang diekspos sebagai `StateFlow` read-only.
-- [ ] Efek sekali jalan dipisah dari state.
-- [ ] Repository menyembunyikan sumber data di belakang antarmuka domain.
-- [ ] DTO/entity tidak bocor ke UI; sudah dipetakan ke model domain.
-- [ ] Error diperkirakan dimodelkan sebagai nilai (`Result`/sealed), bukan exception menembus layer.
-- [ ] Tidak ada `catch` kosong; `CancellationException` dilempar ulang.
-- [ ] Logika murni terpisah dan bisa di-unit-test tanpa framework.
+- [ ] Presentation/domain/data layers separated; domain is framework-free.
+- [ ] UI does not call APIs/databases and contains no business logic.
+- [ ] Data flows one way: event → ViewModel → state → UI.
+- [ ] UI state is a single immutable object exposed as a read-only `StateFlow`.
+- [ ] One-shot effects separated from state.
+- [ ] Repository hides data sources behind a domain interface.
+- [ ] DTOs/entities do not leak into the UI; they are mapped to domain models.
+- [ ] Expected errors modeled as values (`Result`/sealed), not exceptions crossing layers.
+- [ ] No empty `catch`; `CancellationException` rethrown.
+- [ ] Pure logic separated and unit-testable without a framework.

@@ -10,15 +10,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Periksa struktur skill
+      - name: Check skill structure
         run: |
           set -e
           for f in SKILL.md README.md INSTALL.md LICENSE CONTRIBUTING.md; do
-            test -f "$f" || { echo "Hilang: $f"; exit 1; }
+            test -f "$f" || { echo "Missing: $f"; exit 1; }
           done
           for f in modules/*.md platforms/*.md; do
-            grep -q "^## Aturan" "$f" || { echo "$f: tidak ada bagian Aturan"; exit 1; }
-            grep -q "^## Contoh" "$f" || { echo "$f: tidak ada bagian Contoh"; exit 1; }
-            grep -q "^## Checklist" "$f" || { echo "$f: tidak ada bagian Checklist"; exit 1; }
+            grep -q "^## Rules" "$f" || { echo "$f: missing Rules section"; exit 1; }
+            grep -q "^## Examples" "$f" || { echo "$f: missing Examples section"; exit 1; }
+            grep -q "^## Checklist" "$f" || { echo "$f: missing Checklist section"; exit 1; }
           done
-          echo "Struktur skill lengkap: $(ls modules/*.md platforms/*.md | wc -l) modul/platform."
+          echo "Skill structure complete: $(ls modules/*.md platforms/*.md | wc -l) modules/platforms."

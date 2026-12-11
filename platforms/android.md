@@ -1,61 +1,61 @@
 # Platform — Android
 
-Panduan khusus aplikasi Android modern: Jetpack Compose dengan Material 3, arsitektur ViewModel, dan praktik yang membuat aplikasi terasa profesional di tangan pengguna.
+A guide specific to modern Android apps: Jetpack Compose with Material 3, ViewModel architecture, and the practices that make an app feel professional in users' hands.
 
-## Aturan
+## Rules
 
-### UI dengan Compose dan Material 3
+### UI with Compose and Material 3
 
-- Bangun UI baru dengan **Jetpack Compose + Material 3**. XML/View hanya untuk memelihara kode lama.
-- Gunakan tema Material 3 (`MaterialTheme.colorScheme`, `typography`, `shapes`) secara konsisten; jangan hardcode warna dan ukuran font di composable.
-- Dukung dark theme dan dynamic color bila sesuai identitas aplikasi; uji keduanya.
-- Composable harus kecil dan fokus: satu composable untuk satu bagian layar, bukan satu fungsi raksasa untuk seluruh layar.
-- Sediakan `@Preview` untuk composable penting dengan data contoh, termasuk keadaan kosong dan error.
+- Build new UI with **Jetpack Compose + Material 3**. XML/View is only for maintaining legacy code.
+- Use the Material 3 theme (`MaterialTheme.colorScheme`, `typography`, `shapes`) consistently; do not hardcode colors and font sizes in composables.
+- Support dark theme and dynamic color where they fit the app's identity; test both.
+- Composables must be small and focused: one composable for one part of the screen, not one giant function for the whole screen.
+- Provide `@Preview` for important composables with sample data, including empty and error states.
 
-### State hoisting dan ViewModel
+### State hoisting and ViewModel
 
-- Terapkan **state hoisting**: composable menerima state dan callback (`onClick`, `onValueChange`), tidak memegang state bisnis sendiri.
-- State layar dimiliki **ViewModel** sebagai `StateFlow<UiState>`; UI hanya mengamati dan menggambar.
-- UiState adalah data class/sealed class yang menggambarkan seluruh keadaan layar: loading, sukses, kosong, error.
-- Event sekali jalan (navigasi, snackbar, toast) dikirim lewat `Channel`/`SharedFlow` terpisah, bukan disimpan di state.
-- ViewModel tidak boleh memegang `Context`, `Activity`, atau referensi View. Kebutuhan platform masuk lewat repository/use case.
-- Kumpulkan Flow di UI dengan `collectAsStateWithLifecycle()` agar berhenti saat layar tidak terlihat dan tidak membocorkan resource.
+- Apply **state hoisting**: composables receive state and callbacks (`onClick`, `onValueChange`) and do not hold business state themselves.
+- Screen state is owned by the **ViewModel** as `StateFlow<UiState>`; the UI only observes and draws.
+- UiState is a data class/sealed class describing the entire screen state: loading, success, empty, error.
+- One-shot events (navigation, snackbar, toast) are sent through a separate `Channel`/`SharedFlow`, not stored in state.
+- The ViewModel must not hold a `Context`, `Activity`, or View reference. Platform needs enter through repositories/use cases.
+- Collect Flows in the UI with `collectAsStateWithLifecycle()` so collection stops when the screen is not visible and does not leak resources.
 
-### Navigasi dan lifecycle
+### Navigation and lifecycle
 
-- Gunakan Navigation Compose dengan route yang type-safe (serializable route) untuk project baru.
-- Argumen navigasi seminimal mungkin: kirim ID, bukan objek utuh.
-- Hormati lifecycle: pekerjaan latar memakai WorkManager, bukan coroutine yang menggantung di Activity.
-- Tangani perubahan konfigurasi (rotasi, dark mode) tanpa kehilangan state; state penting disimpan di ViewModel/`SavedStateHandle`.
-- Proses kematian (process death) harus ditangani: layar bisa dipulihkan dari saved state.
+- Use Navigation Compose with type-safe routes (serializable routes) for new projects.
+- Keep navigation arguments minimal: send an ID, not a whole object.
+- Respect the lifecycle: background work uses WorkManager, not a coroutine hanging off an Activity.
+- Handle configuration changes (rotation, dark mode) without losing state; important state is kept in the ViewModel/`SavedStateHandle`.
+- Process death must be handled: the screen can be restored from saved state.
 
-### Izin, SDK, dan kompatibilitas
+### Permissions, SDK, and compatibility
 
-- Minta izin runtime hanya saat fitur dipakai, dengan penjelasan singkat kenapa izin dibutuhkan. Tolakan izin harus ditangani dengan anggun, bukan crash.
-- Targetkan `targetSdk` terbaru yang diwajibkan Play Store; `minSdk` dipilih berdasarkan data pengguna, bukan asal rendah.
-- Uji di perangkat/emulator API rendah dan tinggi, layar kecil dan besar, serta font scale besar.
-- APK/AAB rilis wajib menyertakan ABI yang dibutuhkan pengguna; untuk perangkat 32-bit pastikan `armeabi-v7a` tidak terbuang oleh split yang salah.
+- Request runtime permissions only when the feature is used, with a brief explanation of why the permission is needed. Permission denial must be handled gracefully, not with a crash.
+- Target the latest `targetSdk` required by the Play Store; choose `minSdk` based on user data, not arbitrarily low.
+- Test on low and high API devices/emulators, small and large screens, and large font scales.
+- Release APKs/AABs must include the ABIs users need; for 32-bit devices, make sure `armeabi-v7a` is not dropped by a wrong split.
 
-### Aksesibilitas dan kualitas UI
+### Accessibility and UI quality
 
-- Setiap elemen interaktif punya label yang terbaca screen reader (`contentDescription` untuk ikon tanpa teks).
-- Target sentuh minimal 48dp; kontras teks memenuhi WCAG AA.
-- Jangan menyampaikan informasi hanya lewat warna; tambahkan ikon atau teks.
-- Tampilkan keadaan loading, kosong, dan error secara eksplisit di setiap layar yang memuat data. Layar kosong tanpa penjelasan adalah bug UX.
-- Animasi seperlunya dan halus; hormati pengaturan pengurangan animasi sistem.
+- Every interactive element has a label readable by screen readers (`contentDescription` for icons without text).
+- Minimum touch target of 48dp; text contrast meets WCAG AA.
+- Do not convey information through color alone; add an icon or text.
+- Show loading, empty, and error states explicitly on every screen that loads data. An unexplained empty screen is a UX bug.
+- Animation as needed and smooth; respect the system's reduce-animation setting.
 
-## Contoh
+## Examples
 
 ```kotlin
-// SALAH: state bisnis di dalam composable, ViewModel dilewati
+// WRONG: business state inside the composable, ViewModel bypassed
 @Composable
 fun ProfileScreen(repository: UserRepository) {
     var user by remember { mutableStateOf<User?>(null) }
-    LaunchedEffect(Unit) { user = repository.getUser() } // hilang saat rotasi
+    LaunchedEffect(Unit) { user = repository.getUser() } // lost on rotation
     Text(user?.name ?: "")
 }
 
-// BENAR: state hoisting, ViewModel memegang state
+// RIGHT: state hoisting, ViewModel holds the state
 @Composable
 fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -69,14 +69,14 @@ private fun ProfileContent(state: ProfileUiState, onRetry: () -> Unit) {
         is ProfileUiState.Success -> Text(state.user.name)
         is ProfileUiState.Error -> Column {
             Text(state.message)
-            Button(onClick = onRetry) { Text("Coba lagi") }
+            Button(onClick = onRetry) { Text("Retry") }
         }
     }
 }
 ```
 
 ```kotlin
-// BENAR: ViewModel dengan StateFlow dan UiState utuh
+// RIGHT: ViewModel with StateFlow and a complete UiState
 class ProfileViewModel(private val repository: UserRepository) : ViewModel() {
     private val _uiState = MutableStateFlow<ProfileUiState>(ProfileUiState.Loading)
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
@@ -88,7 +88,7 @@ class ProfileViewModel(private val repository: UserRepository) : ViewModel() {
             _uiState.value = ProfileUiState.Loading
             repository.getUser()
                 .onSuccess { _uiState.value = ProfileUiState.Success(it) }
-                .onFailure { _uiState.value = ProfileUiState.Error(it.message ?: "Gagal memuat") }
+                .onFailure { _uiState.value = ProfileUiState.Error(it.message ?: "Failed to load") }
         }
     }
 }
@@ -96,12 +96,12 @@ class ProfileViewModel(private val repository: UserRepository) : ViewModel() {
 
 ## Checklist
 
-- [ ] UI Compose + Material 3 dengan tema konsisten, dark theme teruji.
-- [ ] State hoisting diterapkan; state layar di ViewModel sebagai `StateFlow<UiState>`.
-- [ ] Event sekali jalan terpisah dari state; ViewModel bebas `Context`/View.
-- [ ] Flow dikumpulkan dengan `collectAsStateWithLifecycle()`.
-- [ ] Navigasi type-safe, argumen minimal (ID saja).
-- [ ] Izin diminta saat dibutuhkan dan penolakan ditangani tanpa crash.
-- [ ] `targetSdk` mutakhir; teruji di API dan ukuran layar beragam.
-- [ ] Aksesibilitas: contentDescription, target sentuh 48dp, kontras cukup.
-- [ ] Setiap layar data punya keadaan loading, kosong, dan error yang jelas.
+- [ ] Compose + Material 3 UI with a consistent theme; dark theme tested.
+- [ ] State hoisting applied; screen state in the ViewModel as `StateFlow<UiState>`.
+- [ ] One-shot events separate from state; ViewModel free of `Context`/View.
+- [ ] Flows collected with `collectAsStateWithLifecycle()`.
+- [ ] Type-safe navigation, minimal arguments (IDs only).
+- [ ] Permissions requested when needed and denial handled without crashing.
+- [ ] `targetSdk` up to date; tested across varied APIs and screen sizes.
+- [ ] Accessibility: contentDescription, 48dp touch targets, sufficient contrast.
+- [ ] Every data screen has clear loading, empty, and error states.

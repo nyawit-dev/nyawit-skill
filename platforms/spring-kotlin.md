@@ -1,51 +1,51 @@
-# Platform — Spring Boot dengan Kotlin
+# Platform — Spring Boot with Kotlin
 
-Spring Boot tetap pilihan utama di banyak perusahaan; Kotlin membuatnya lebih ringkas dan aman. Modul ini mengatur pola controller/service/repository dan jebakan khas Kotlin di Spring.
+Spring Boot remains the top choice at many companies; Kotlin makes it more concise and safer. This module governs the controller/service/repository pattern and Kotlin-specific pitfalls in Spring.
 
-## Aturan
+## Rules
 
-### Struktur lapisan
+### Layer structure
 
-- Pisahkan **controller** (HTTP), **service** (logika bisnis dan transaksi), dan **repository** (data, Spring Data JPA/JDBC). Controller tidak mengakses repository langsung.
-- Suntikkan dependensi lewat **constructor injection**. Hindari `@Autowired` di field; constructor membuat kelas mudah ditest dan dependensi terlihat jelas.
-- DTO request/response terpisah dari entitas JPA. Jangan mengembalikan entitas langsung dari controller.
-- Gunakan `data class` untuk DTO; aktifkan modul Jackson Kotlin (`jackson-module-kotlin`) agar deserialisasi dan nilai default bekerja benar.
-- Validasi input dengan Bean Validation (`@Valid`, `@NotBlank`, `@Email`) di DTO; kegagalan validasi menghasilkan `400` yang rapi.
+- Separate **controller** (HTTP), **service** (business logic and transactions), and **repository** (data, Spring Data JPA/JDBC). Controllers do not access repositories directly.
+- Inject dependencies via **constructor injection**. Avoid `@Autowired` on fields; constructors make classes easy to test and dependencies clearly visible.
+- Request/response DTOs are separate from JPA entities. Do not return entities directly from controllers.
+- Use `data class` for DTOs; enable the Jackson Kotlin module (`jackson-module-kotlin`) so deserialization and default values work correctly.
+- Validate input with Bean Validation (`@Valid`, `@NotBlank`, `@Email`) on DTOs; validation failures produce a clean `400`.
 
-### Jebakan Kotlin di Spring
+### Kotlin pitfalls in Spring
 
-- Kelas Spring (controller, service, konfigurasi) harus bisa di-proxy: gunakan plugin `kotlin-spring` (all-open) agar kelas dan method-nya terbuka untuk CGLIB.
-- Plugin `kotlin-jpa` (no-arg) diperlukan agar entitas JPA punya konstruktor tanpa argumen.
-- Entitas JPA jangan `data class`: `equals`/`hashCode`/`toString` hasil generate bermasalah dengan lazy loading dan identitas entitas. Gunakan class biasa dengan `equals` berbasis ID bila perlu.
-- Hati-hati nilai `null` dari Java: nyatakan nullability secara eksplisit di batas API dan DTO.
-- Properti `lateinit` untuk dependensi adalah tanda constructor injection dilewati; hindari.
+- Spring classes (controllers, services, configuration) must be proxyable: use the `kotlin-spring` plugin (all-open) so the classes and their methods are open for CGLIB.
+- The `kotlin-jpa` plugin (no-arg) is required so JPA entities have a no-argument constructor.
+- JPA entities must not be `data class`: generated `equals`/`hashCode`/`toString` cause problems with lazy loading and entity identity. Use a plain class with ID-based `equals` if needed.
+- Be careful with `null` values from Java: declare nullability explicitly at API and DTO boundaries.
+- `lateinit` properties for dependencies are a sign constructor injection was skipped; avoid them.
 
-### Coroutine vs blocking
+### Coroutines vs blocking
 
-- Spring MVC bersifat blocking: jangan memanggil fungsi `suspend` sembarangan di dalamnya. Untuk stack reaktif gunakan WebFlux + coroutine (`suspend` controller didukung).
-- Pilih satu model per project: MVC blocking yang sederhana, atau WebFlux bila memang butuh konkurensi tinggi. Jangan mencampur keduanya tanpa alasan.
-- Panggilan blocking (JDBC/JPA) tidak boleh berjalan di dispatcher coroutine yang tidak tepat; gunakan `Dispatchers.IO`/`withContext` bila terpaksa menjembatani.
-- Transaksi (`@Transactional`) diletakkan di service, bukan controller, dan hanya bekerja lewat proxy: panggilan method dalam kelas yang sama tidak membuka transaksi baru.
+- Spring MVC is blocking: do not call `suspend` functions carelessly inside it. For a reactive stack, use WebFlux + coroutines (`suspend` controllers are supported).
+- Choose one model per project: simple blocking MVC, or WebFlux when high concurrency is genuinely needed. Do not mix the two without a reason.
+- Blocking calls (JDBC/JPA) must not run on an inappropriate coroutine dispatcher; use `Dispatchers.IO`/`withContext` when bridging is unavoidable.
+- Transactions (`@Transactional`) belong on the service, not the controller, and only work through the proxy: method calls within the same class do not open a new transaction.
 
-### Konfigurasi dan keamanan
+### Configuration and security
 
-- Konfigurasi lewat `application.yml` + environment variable untuk secret; gunakan `@ConfigurationProperties` bertipe kuat, bukan `@Value` tersebar.
-- Profil (`dev`, `prod`) memisahkan konfigurasi lingkungan; secret produksi tidak pernah masuk repo.
-- Keamanan dengan Spring Security: endpoint terlindungi secara default, yang publik dinyatakan eksplisit.
-- Error ditangani terpusat dengan `@RestControllerAdvice` dan format response yang konsisten; jangan membocorkan stack trace ke klien.
-- Aktifkan Actuator health endpoint untuk pemantauan, tetapi batasi endpoint sensitif di produksi.
+- Configure via `application.yml` + environment variables for secrets; use strongly typed `@ConfigurationProperties`, not scattered `@Value`.
+- Profiles (`dev`, `prod`) separate environment configuration; production secrets never enter the repo.
+- Security with Spring Security: endpoints are protected by default; public ones are declared explicitly.
+- Errors are handled centrally with `@RestControllerAdvice` and a consistent response format; do not leak stack traces to clients.
+- Enable the Actuator health endpoint for monitoring, but restrict sensitive endpoints in production.
 
-### Pengujian
+### Testing
 
-- Test service dengan unit test biasa dan fake/mock repository; tidak perlu konteks Spring.
-- Test controller dengan `@WebMvcTest` + **MockMvc** untuk status, validasi, dan format JSON.
-- Gunakan `@SpringBootTest` seperlunya untuk uji integrasi alur penting; test ini lambat, jangan jadikan default.
-- Database test memakai Testcontainers bila perilaku database nyata penting; H2 bisa menyembunyikan perbedaan SQL.
+- Test services with plain unit tests and fake/mock repositories; no Spring context needed.
+- Test controllers with `@WebMvcTest` + **MockMvc** for status, validation, and JSON format.
+- Use `@SpringBootTest` sparingly for integration tests of important flows; these tests are slow, do not make them the default.
+- Database tests use Testcontainers when real database behavior matters; H2 can hide SQL differences.
 
-## Contoh
+## Examples
 
 ```kotlin
-// SALAH: field injection, entitas dikembalikan langsung, tanpa validasi
+// WRONG: field injection, entity returned directly, no validation
 @RestController
 class OrderController {
     @Autowired lateinit var repository: OrderRepository
@@ -54,7 +54,7 @@ class OrderController {
     fun create(@RequestBody order: OrderEntity) = repository.save(order)
 }
 
-// BENAR: constructor injection, DTO terpisah, validasi, status tepat
+// RIGHT: constructor injection, separate DTOs, validation, correct status
 @RestController
 @RequestMapping("/api/v1/orders")
 class OrderController(private val service: OrderService) {
@@ -78,7 +78,7 @@ data class OrderResponse(val id: Long, val customerName: String, val total: Long
 ```
 
 ```kotlin
-// BENAR: service memegang transaksi dan logika, repository hanya data
+// RIGHT: service holds transactions and logic, repository is data only
 @Service
 class OrderService(private val repository: OrderRepository) {
 
@@ -94,25 +94,25 @@ class OrderService(private val repository: OrderRepository) {
     fun getOrder(id: Long): OrderResponse =
         repository.findById(id)
             .map { OrderResponse(it.id, it.customerName, it.total) }
-            .orElseThrow { NotFoundException("Order $id tidak ditemukan") }
+            .orElseThrow { NotFoundException("Order $id not found") }
 }
 ```
 
 ```kotlin
-// BENAR: penanganan error terpusat, format konsisten
+// RIGHT: centralized error handling, consistent format
 @RestControllerAdvice
 class ApiExceptionHandler {
     @ExceptionHandler(NotFoundException::class)
     fun handleNotFound(e: NotFoundException): ResponseEntity<ErrorResponse> =
         ResponseEntity.status(HttpStatus.NOT_FOUND)
-            .body(ErrorResponse("NOT_FOUND", e.message ?: "Tidak ditemukan"))
+            .body(ErrorResponse("NOT_FOUND", e.message ?: "Not found"))
 }
 
 data class ErrorResponse(val code: String, val message: String)
 ```
 
 ```kotlin
-// BENAR: test controller dengan MockMvc
+// RIGHT: controller test with MockMvc
 @WebMvcTest(OrderController::class)
 class OrderControllerTest(@Autowired val mockMvc: MockMvc) {
 
@@ -120,7 +120,7 @@ class OrderControllerTest(@Autowired val mockMvc: MockMvc) {
     lateinit var service: OrderService
 
     @Test
-    fun `POST orders dengan data valid menghasilkan 201`() {
+    fun `POST orders with valid data returns 201`() {
         every { service.createOrder(any()) } returns OrderResponse(1, "Budi", 50_000)
         mockMvc.post("/api/v1/orders") {
             contentType = MediaType.APPLICATION_JSON
@@ -135,11 +135,11 @@ class OrderControllerTest(@Autowired val mockMvc: MockMvc) {
 
 ## Checklist
 
-- [ ] Lapisan controller/service/repository terpisah; constructor injection di mana-mana.
-- [ ] DTO terpisah dari entitas JPA; validasi Bean Validation aktif.
-- [ ] Plugin `kotlin-spring` dan `kotlin-jpa` terpasang; entitas bukan data class.
-- [ ] Model blocking (MVC) atau reaktif (WebFlux) dipilih sadar, tidak dicampur sembarangan.
-- [ ] `@Transactional` di service dan dipahami batas proxy-nya.
-- [ ] Konfigurasi bertipe kuat; secret dari environment, tidak masuk repo.
-- [ ] Error terpusat via `@RestControllerAdvice` dengan format konsisten.
-- [ ] Test berlapis: unit service, `@WebMvcTest`+MockMvc, `@SpringBootTest` seperlunya.
+- [ ] Controller/service/repository layers are separate; constructor injection everywhere.
+- [ ] DTOs are separate from JPA entities; Bean Validation is active.
+- [ ] The `kotlin-spring` and `kotlin-jpa` plugins are installed; entities are not data classes.
+- [ ] The blocking (MVC) or reactive (WebFlux) model is chosen deliberately, not mixed carelessly.
+- [ ] `@Transactional` is on the service and its proxy limits are understood.
+- [ ] Configuration is strongly typed; secrets come from the environment and never enter the repo.
+- [ ] Errors are centralized via `@RestControllerAdvice` with a consistent format.
+- [ ] Layered tests: service unit tests, `@WebMvcTest`+MockMvc, `@SpringBootTest` sparingly.

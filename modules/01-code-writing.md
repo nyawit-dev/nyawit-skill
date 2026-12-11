@@ -1,68 +1,68 @@
-# 01 — Penulisan Kode Kotlin Idiomatik
+# 01 — Idiomatic Kotlin Code Writing
 
-Modul ini mengatur cara menulis kode Kotlin yang bersih, aman, dan mudah dirawat di semua framework berbasis Kotlin. Ikuti aturan ini untuk setiap file yang kamu tulis atau ubah, tanpa kecuali.
+This module governs how to write clean, safe, maintainable Kotlin code across all Kotlin-based frameworks. Follow these rules for every file you write or change, without exception.
 
-## Aturan
+## Rules
 
-### Penamaan
+### Naming
 
-- Gunakan `PascalCase` untuk class, interface, object, dan type alias.
-- Gunakan `camelCase` untuk fungsi, variabel, dan properti.
-- Gunakan `UPPER_SNAKE_CASE` hanya untuk konstanta `const val` dan nilai di `companion object` yang benar-benar konstan.
-- Beri nama yang menjelaskan maksud, bukan tipe: `userRepository`, bukan `repo` atau `dataManager2`.
-- Fungsi yang mengembalikan `Boolean` diawali `is`, `has`, atau `can`: `isValid()`, `hasAccess()`.
-- Fungsi suspend yang mengambil data diberi nama kata kerja jelas: `fetchUser()`, `saveOrder()`, bukan `getData2()`.
-- Hindari singkatan yang tidak umum. `cfg`, `mgr`, `usr` dilarang; tulis `config`, `manager`, `user`.
-- Satu file satu class publik utama, dan nama file sama dengan nama class tersebut.
+- Use `PascalCase` for classes, interfaces, objects, and type aliases.
+- Use `camelCase` for functions, variables, and properties.
+- Use `UPPER_SNAKE_CASE` only for `const val` constants and truly constant values in a `companion object`.
+- Name things by intent, not by type: `userRepository`, not `repo` or `dataManager2`.
+- Functions returning `Boolean` start with `is`, `has`, or `can`: `isValid()`, `hasAccess()`.
+- Suspend functions that fetch data get clear verb names: `fetchUser()`, `saveOrder()`, not `getData2()`.
+- Avoid uncommon abbreviations. `cfg`, `mgr`, `usr` are forbidden; write `config`, `manager`, `user`.
+- One main public class per file, and the file name matches that class.
 
 ### Null-safety
 
-- Dilarang memakai `!!` di kode produksi. Operator itu mengubah kesalahan logika menjadi crash.
-- Tangani nilai nullable secara eksplisit dengan `?.`, `?:`, `let`, atau early return.
-- Deklarasikan tipe nullable hanya jika nilai memang boleh kosong. Jangan membuat semuanya nullable "untuk jaga-jaga".
-- Gunakan `requireNotNull()` atau `checkNotNull()` dengan pesan jelas hanya untuk invariant yang pelanggarannya adalah bug pemrogram.
-- Di batas sistem (input pengguna, respons jaringan, database), validasi lalu ubah ke tipe non-null secepat mungkin.
+- Never use `!!` in production code. That operator turns a logic error into a crash.
+- Handle nullable values explicitly with `?.`, `?:`, `let`, or an early return.
+- Declare a nullable type only if the value may genuinely be absent. Do not make everything nullable "just in case".
+- Use `requireNotNull()` or `checkNotNull()` with a clear message only for invariants whose violation is a programmer bug.
+- At system boundaries (user input, network responses, database), validate and convert to non-null types as early as possible.
 
-### Immutability dan model data
+### Immutability and data models
 
-- Utamakan `val` daripada `var`. `var` hanya untuk state lokal yang memang berubah.
-- Gunakan `data class` untuk model data murni tanpa logika berat.
-- Gunakan `sealed class` atau `sealed interface` untuk himpunan keadaan yang tertutup, misalnya hasil operasi dan state UI.
-- Gunakan `enum class` untuk pilihan tetap tanpa data tambahan.
-- Koleksi yang diekspos ke luar class harus read-only: `List`, `Set`, `Map`. Simpan versi mutable sebagai properti privat.
-- Jangan mengubah objek yang diterima sebagai parameter. Buat salinan dengan `copy()`.
+- Prefer `val` over `var`. Use `var` only for local state that genuinely changes.
+- Use `data class` for pure data models without heavy logic.
+- Use `sealed class` or `sealed interface` for closed sets of states, such as operation results and UI state.
+- Use `enum class` for fixed choices with no extra data.
+- Collections exposed outside a class must be read-only: `List`, `Set`, `Map`. Keep the mutable version as a private property.
+- Never mutate an object received as a parameter. Make a copy with `copy()`.
 
-### Fungsi dan class
+### Functions and classes
 
-- Satu fungsi satu tanggung jawab. Jika fungsi lebih dari ±30 baris atau bercabang dalam, pecah.
-- Maksimal 4 parameter per fungsi. Lebih dari itu, kelompokkan ke dalam data class parameter.
-- Utamakan fungsi murni (pure function) untuk logika: input sama menghasilkan output sama, tanpa efek samping.
-- Gunakan extension function untuk menambah perilaku pada tipe yang tidak kamu miliki, dan letakkan di file yang jelas, misalnya `StringExt.kt`.
-- Gunakan scope function sesuai maksudnya: `let` untuk transformasi nullable, `apply` untuk konfigurasi objek, `also` untuk efek samping, `run`/`with` untuk mengelompokkan akses anggota.
-- Hindari nesting lebih dari 3 tingkat. Gunakan early return dan guard clause.
-- Jangan menulis komentar yang mengulang kode. Komentar hanya untuk menjelaskan *mengapa*, bukan *apa*.
+- One function, one responsibility. If a function exceeds ~30 lines or branches deeply, split it.
+- At most 4 parameters per function. Beyond that, group them into a parameter data class.
+- Prefer pure functions for logic: same input, same output, no side effects.
+- Use extension functions to add behavior to types you do not own, and put them in a clearly named file, e.g. `StringExt.kt`.
+- Use scope functions according to their intent: `let` for nullable transformation, `apply` for object configuration, `also` for side effects, `run`/`with` for grouping member access.
+- Avoid nesting deeper than 3 levels. Use early returns and guard clauses.
+- Do not write comments that repeat the code. Comments explain *why*, not *what*.
 
-### Coroutine dan Flow
+### Coroutines and Flow
 
-- Jangan memakai `GlobalScope`. Selalu gunakan scope yang terikat lifecycle: `viewModelScope`, `lifecycleScope`, atau scope yang di-inject.
-- Fungsi yang melakukan I/O harus `suspend` dan berjalan di dispatcher yang tepat: `Dispatchers.IO` untuk disk/jaringan di JVM, `Dispatchers.Default` untuk komputasi berat.
-- Jangan memblokir thread dengan `Thread.sleep()` atau `runBlocking` di kode produksi, kecuali di `main()` aplikasi CLI.
-- Ekspos state dengan `StateFlow` yang read-only; `MutableStateFlow` selalu privat.
-- Gunakan `flowOn` untuk memindahkan konteks upstream, bukan mengubah dispatcher di tengah rantai secara acak.
-- Tangkap exception di coroutine dengan `try-catch` di sekitar pemanggilan suspend, atau `CoroutineExceptionHandler` di root scope. Ingat: `CancellationException` wajib dilempar ulang, jangan ditelan.
-- Gunakan `SupervisorJob` bila kegagalan satu child tidak boleh membatalkan child lain.
+- Never use `GlobalScope`. Always use a lifecycle-bound scope: `viewModelScope`, `lifecycleScope`, or an injected scope.
+- Functions doing I/O must be `suspend` and run on the right dispatcher: `Dispatchers.IO` for disk/network on JVM, `Dispatchers.Default` for heavy computation.
+- Do not block threads with `Thread.sleep()` or `runBlocking` in production code, except in a CLI app's `main()`.
+- Expose state as a read-only `StateFlow`; `MutableStateFlow` is always private.
+- Use `flowOn` to move the upstream context; do not switch dispatchers randomly mid-chain.
+- Catch exceptions in coroutines with `try-catch` around the suspend call, or a `CoroutineExceptionHandler` at the root scope. Remember: `CancellationException` must always be rethrown, never swallowed.
+- Use `SupervisorJob` when one child's failure must not cancel its siblings.
 
-### Kualitas umum
+### General quality
 
-- Hapus import dan kode yang tidak terpakai. Jangan meninggalkan kode mati atau blok komentar besar.
-- Jangan memakai magic number/string. Beri nama konstanta yang menjelaskan artinya.
-- Format kode mengikuti konvensi resmi Kotlin (ktlint/detekt bila project menyediakannya). Jalankan formatter sebelum selesai.
-- Setiap perubahan perilaku wajib disertai atau memperbarui unit test terkait.
+- Remove unused imports and code. Leave no dead code or large commented-out blocks.
+- No magic numbers/strings. Give constants names that explain their meaning.
+- Format code per the official Kotlin conventions (ktlint/detekt if the project provides them). Run the formatter before finishing.
+- Every behavior change must add or update the related unit tests.
 
-## Contoh
+## Examples
 
 ```kotlin
-// SALAH: !!, var publik, nama tidak jelas, logika campur aduk
+// WRONG: !!, public var, unclear name, tangled logic
 class usrMgr {
     var data: MutableList<String>? = null
     fun get(): String {
@@ -70,7 +70,7 @@ class usrMgr {
     }
 }
 
-// BENAR: val, koleksi read-only, penanganan nullable eksplisit
+// RIGHT: val, read-only collection, explicit nullable handling
 class UserNameFormatter {
     private val names = mutableListOf<String>()
 
@@ -82,16 +82,16 @@ class UserNameFormatter {
 ```
 
 ```kotlin
-// SALAH: state sebagai String bebas, rawan typo dan cabang hilang
+// WRONG: state as a free-form String, typo-prone, branches get missed
 fun render(status: String) {
     when (status) {
         "loading" -> showLoading()
         "success" -> showContent()
-        // cabang "error" lupa ditangani, tidak ada yang mengingatkan
+        // the "error" branch was forgotten; nothing warns about it
     }
 }
 
-// BENAR: sealed interface, when menjadi exhaustive
+// RIGHT: sealed interface, when becomes exhaustive
 sealed interface UiState {
     data object Loading : UiState
     data class Success(val items: List<String>) : UiState
@@ -108,19 +108,19 @@ fun render(state: UiState) {
 ```
 
 ```kotlin
-// SALAH: GlobalScope, blokir thread, exception ditelan
+// WRONG: GlobalScope, blocked thread, swallowed exception
 fun load() {
     GlobalScope.launch {
         Thread.sleep(1000)
         try {
             fetchFromNetwork()
         } catch (e: Exception) {
-            // diam saja
+            // stay silent
         }
     }
 }
 
-// BENAR: scope terikat lifecycle, dispatcher tepat, error diteruskan
+// RIGHT: lifecycle-bound scope, right dispatcher, errors surfaced
 class UserViewModel(
     private val repository: UserRepository,
 ) : ViewModel() {
@@ -136,7 +136,7 @@ class UserViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.value = UiState.Error(e.message ?: "Terjadi kesalahan")
+                _state.value = UiState.Error(e.message ?: "Something went wrong")
             }
         }
     }
@@ -144,20 +144,20 @@ class UserViewModel(
 ```
 
 ```kotlin
-// SALAH: scope function bertumpuk, sulit dibaca
+// WRONG: stacked scope functions, hard to read
 val result = user?.let { u -> u.profile?.let { p -> p.name?.uppercase() } }
 
-// BENAR: rantai safe-call yang datar dengan nilai cadangan
-val result: String = user?.profile?.name?.uppercase() ?: "TAMU"
+// RIGHT: flat safe-call chain with a fallback value
+val result: String = user?.profile?.name?.uppercase() ?: "GUEST"
 ```
 
 ```kotlin
-// SALAH: mengubah parameter dan magic number
+// WRONG: mutating a parameter and a magic number
 fun applyDiscount(order: Order) {
     order.total = order.total * 0.9
 }
 
-// BENAR: immutable, konstanta bernama, kembalikan salinan baru
+// RIGHT: immutable, named constant, return a new copy
 private const val DISCOUNT_RATE = 0.10
 
 fun applyDiscount(order: Order): Order =
@@ -166,12 +166,12 @@ fun applyDiscount(order: Order): Order =
 
 ## Checklist
 
-- [ ] Tidak ada `!!`, `GlobalScope`, atau `Thread.sleep()` di kode yang diubah.
-- [ ] Semua nama mengikuti konvensi dan menjelaskan maksud.
-- [ ] `val` dipakai kecuali state yang memang berubah; koleksi publik read-only.
-- [ ] Keadaan tertutup dimodelkan dengan `sealed class`/`sealed interface`, dan `when` exhaustive.
-- [ ] Fungsi pendek, satu tanggung jawab, parameter maksimal 4.
-- [ ] Coroutine memakai scope lifecycle dan dispatcher yang tepat; `CancellationException` dilempar ulang.
-- [ ] Tidak ada magic number/string, import mati, atau kode komentar sisa.
-- [ ] Formatter/linter project dijalankan dan bersih.
-- [ ] Unit test terkait ditambah atau diperbarui.
+- [ ] No `!!`, `GlobalScope`, or `Thread.sleep()` in the changed code.
+- [ ] All names follow the conventions and express intent.
+- [ ] `val` used except for genuinely changing state; public collections are read-only.
+- [ ] Closed states modeled with `sealed class`/`sealed interface`, and `when` is exhaustive.
+- [ ] Functions are short, single-responsibility, with at most 4 parameters.
+- [ ] Coroutines use a lifecycle scope and the right dispatcher; `CancellationException` is rethrown.
+- [ ] No magic numbers/strings, dead imports, or leftover commented code.
+- [ ] The project's formatter/linter has been run and is clean.
+- [ ] Related unit tests added or updated.

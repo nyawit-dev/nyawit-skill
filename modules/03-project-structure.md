@@ -1,28 +1,28 @@
-# 03 — Struktur Folder dan Project
+# 03 — Folder and Project Structure
 
-Modul ini mengatur tata letak project agar mudah dinavigasi manusia maupun AI, dan tetap rapi saat project membesar. Struktur yang konsisten adalah separuh dari produk profesional.
+This module governs project layout so it stays easy for humans and AI to navigate, and remains tidy as the project grows. A consistent structure is half of a professional product.
 
-## Aturan
+## Rules
 
-### Prinsip umum
+### General principles
 
-- Kelompokkan kode **per fitur** (feature-based), bukan per layer teknis, untuk project aplikasi. Semua file satu fitur tinggal berdekatan.
-- Di dalam fitur, pisahkan layer bila perlu: `presentation`, `domain`, `data`. Layer hanya dibuat bila isinya nyata, bukan folder kosong demi pola.
-- Nama package huruf kecil semua, tanpa underscore, mengikuti reverse domain: `dev.nyawit.app.feature.home`.
-- Nama modul Gradle huruf kecil dengan tanda hubung: `:feature:home`, `:core:network`, `:shared`.
-- Satu modul satu tanggung jawab yang bisa dijelaskan dalam satu kalimat. Modul tidak boleh saling bergantung melingkar (circular dependency).
-- Kode bersama masuk modul `core`/`shared`; fitur tidak boleh mengimpor fitur lain secara langsung. Komunikasi antar-fitur lewat antarmuka di modul bersama atau navigasi.
-- File konfigurasi rahasia (keystore, `local.properties`, token) tidak pernah di-commit. Sediakan `local.properties.example` tanpa nilai asli.
+- Group code **by feature** (feature-based), not by technical layer, for application projects. All files for one feature live close together.
+- Inside a feature, split layers when needed: `presentation`, `domain`, `data`. Create a layer only when it has real content, not as an empty folder for the pattern's sake.
+- Package names are all lowercase, no underscores, following reverse domain: `dev.nyawit.app.feature.home`.
+- Gradle module names are lowercase with hyphens: `:feature:home`, `:core:network`, `:shared`.
+- One module, one responsibility that can be explained in one sentence. Modules must not depend on each other circularly.
+- Shared code goes in a `core`/`shared` module; features must not import other features directly. Cross-feature communication goes through interfaces in a shared module or through navigation.
+- Secret configuration files (keystore, `local.properties`, tokens) are never committed. Provide a `local.properties.example` without real values.
 
-### Struktur aplikasi Android / Compose
+### Android / Compose app structure
 
 ```text
 app/
   src/main/java/dev/nyawit/app/
     MainActivity.kt
     NyawitApplication.kt
-    navigation/          # definisi rute dan NavHost
-    di/                  # modul dependency injection aplikasi
+    navigation/          # route definitions and NavHost
+    di/                  # app dependency injection modules
     feature/
       home/
         HomeScreen.kt
@@ -33,80 +33,80 @@ app/
         ProfileViewModel.kt
         ProfileUiState.kt
     core/
-      designsystem/      # tema, warna, komponen UI bersama
-      network/           # client HTTP, interceptor
-      database/          # Room, DAO, entity
-      model/             # model domain bersama
-      util/              # ekstensi dan helper murni
-  src/test/              # unit test, struktur package meniru src/main
-  src/androidTest/       # instrumented test
+      designsystem/      # theme, colors, shared UI components
+      network/           # HTTP client, interceptors
+      database/          # Room, DAO, entities
+      model/             # shared domain models
+      util/              # extensions and pure helpers
+  src/test/              # unit tests, package structure mirrors src/main
+  src/androidTest/       # instrumented tests
 ```
 
-- Untuk project besar, pecah `feature/*` dan `core/*` menjadi modul Gradle terpisah; untuk project kecil, package saja cukup. Jangan memodularisasi berlebihan sejak hari pertama.
+- For large projects, split `feature/*` and `core/*` into separate Gradle modules; for small projects, packages are enough. Do not over-modularize from day one.
 
-### Struktur Kotlin Multiplatform (KMP)
+### Kotlin Multiplatform (KMP) structure
 
 ```text
 shared/
   src/
     commonMain/kotlin/dev/nyawit/shared/
-      domain/            # model, use case, antarmuka repository
-      data/              # implementasi repository, DTO, mapper
-      presentation/      # ViewModel/state bersama (bila dipakai)
-    commonTest/kotlin/   # test logika bersama
-    androidMain/kotlin/  # actual untuk Android
-    iosMain/kotlin/      # actual untuk iOS
-    jvmMain/kotlin/      # actual untuk desktop/server bila ada
-androidApp/              # entry point Android
-iosApp/                  # entry point iOS (Xcode)
-desktopApp/              # entry point Compose Desktop
+      domain/            # models, use cases, repository interfaces
+      data/              # repository implementations, DTOs, mappers
+      presentation/      # shared ViewModel/state (if used)
+    commonTest/kotlin/   # tests for shared logic
+    androidMain/kotlin/  # actuals for Android
+    iosMain/kotlin/      # actuals for iOS
+    jvmMain/kotlin/      # actuals for desktop/server if present
+androidApp/              # Android entry point
+iosApp/                  # iOS entry point (Xcode)
+desktopApp/              # Compose Desktop entry point
 ```
 
-- Sebanyak mungkin logika tinggal di `commonMain`. `expect`/`actual` hanya untuk kemampuan yang benar-benar berbeda per platform (file system, kripto, driver database).
-- Jangan menaruh dependensi khusus Android (Context, Intent) di `commonMain`.
-- Nama source set mengikuti konvensi: `commonMain`, `androidMain`, `iosMain`, `jvmMain`, `jsMain`, `wasmJsMain`, dan padanan test-nya.
+- As much logic as possible lives in `commonMain`. Use `expect`/`actual` only for capabilities that genuinely differ per platform (file system, crypto, database drivers).
+- Do not put Android-specific dependencies (Context, Intent) in `commonMain`.
+- Source set names follow the convention: `commonMain`, `androidMain`, `iosMain`, `jvmMain`, `jsMain`, `wasmJsMain`, and their test counterparts.
 
-### Struktur Ktor server
+### Ktor server structure
 
 ```text
 src/main/kotlin/dev/nyawit/server/
-  Application.kt         # entry point dan pemasangan plugin
+  Application.kt         # entry point and plugin installation
   plugins/               # Routing, Serialization, Security, Monitoring
-  routes/                # definisi endpoint per sumber daya
-  service/               # logika bisnis
-  repository/            # akses data
-  model/                 # DTO request/response dan model domain
-  di/                    # modul Koin
+  routes/                # endpoint definitions per resource
+  service/               # business logic
+  repository/            # data access
+  model/                 # request/response DTOs and domain models
+  di/                    # Koin modules
 src/main/resources/
-  application.conf       # atau application.yaml
+  application.conf       # or application.yaml
   logback.xml
-src/test/kotlin/         # test dengan testApplication
+src/test/kotlin/         # tests with testApplication
 ```
 
-- Route hanya menangani HTTP (parsing, status code); logika bisnis di `service`, akses data di `repository`.
-- Konfigurasi lingkungan dibaca dari environment variable, bukan ditulis keras di kode.
+- Routes handle HTTP only (parsing, status codes); business logic lives in `service`, data access in `repository`.
+- Environment configuration is read from environment variables, not hard-coded in code.
 
-### Version catalog dan build
+### Version catalog and build
 
-- Semua versi dan dependensi dikelola terpusat di `gradle/libs.versions.toml`.
-- File `build.gradle.kts` modul hanya mereferensikan katalog: `implementation(libs.ktor.server.core)`.
-- Plugin dinyatakan di katalog pada bagian `[plugins]` dan diterapkan dengan alias.
-- Gunakan convention plugin di `build-logic/` bila konfigurasi yang sama berulang di banyak modul.
-- `settings.gradle.kts` mendaftarkan semua modul secara eksplisit; tidak ada modul tersembunyi.
-- Aktifkan Gradle wrapper dan commit folder `gradle/wrapper`. Build harus bisa jalan dari clone bersih dengan `./gradlew`.
+- All versions and dependencies are managed centrally in `gradle/libs.versions.toml`.
+- Module `build.gradle.kts` files only reference the catalog: `implementation(libs.ktor.server.core)`.
+- Plugins are declared in the catalog's `[plugins]` section and applied by alias.
+- Use convention plugins in `build-logic/` when the same configuration repeats across many modules.
+- `settings.gradle.kts` registers all modules explicitly; no hidden modules.
+- Enable the Gradle wrapper and commit the `gradle/wrapper` folder. The build must run from a clean clone with `./gradlew`.
 
-### Penamaan file
+### File naming
 
-- File class: sama dengan nama class, `HomeViewModel.kt`.
-- File berisi beberapa fungsi bebas sekelompok: nama deskriptif `PascalCase`, misalnya `DateFormatters.kt`.
-- File ekstensi: nama tipe target + `Ext`, misalnya `StringExt.kt`, `FlowExt.kt`.
-- File test: nama class yang diuji + `Test`, misalnya `HomeViewModelTest.kt`, di package yang sama dengan class-nya.
+- Class files: same name as the class, `HomeViewModel.kt`.
+- Files with several related top-level functions: descriptive `PascalCase` name, e.g. `DateFormatters.kt`.
+- Extension files: target type name + `Ext`, e.g. `StringExt.kt`, `FlowExt.kt`.
+- Test files: tested class name + `Test`, e.g. `HomeViewModelTest.kt`, in the same package as the class.
 
-## Contoh
+## Examples
 
 ```text
-# SALAH: per layer teknis, satu fitur tersebar di mana-mana,
-# mengubah satu fitur berarti membuka lima folder jauh
+# WRONG: by technical layer, one feature scattered everywhere;
+# changing one feature means opening five distant folders
 src/main/java/dev/nyawit/app/
   activities/   HomeActivity.kt, ProfileActivity.kt, SettingsActivity.kt
   fragments/    HomeFragment.kt, ProfileFragment.kt
@@ -116,8 +116,8 @@ src/main/java/dev/nyawit/app/
 ```
 
 ```text
-# BENAR: per fitur, semua kebutuhan satu fitur berdekatan,
-# kode bersama jelas tempatnya di core
+# RIGHT: by feature, everything one feature needs is close together,
+# shared code has a clear home in core
 src/main/java/dev/nyawit/app/
   feature/home/      HomeScreen.kt, HomeViewModel.kt, HomeUiState.kt
   feature/profile/   ProfileScreen.kt, ProfileViewModel.kt, ProfileUiState.kt
@@ -127,13 +127,13 @@ src/main/java/dev/nyawit/app/
 ```
 
 ```kotlin
-// SALAH: versi tersebar dan berbeda-beda di tiap modul
+// WRONG: versions scattered and inconsistent across modules
 dependencies {
     implementation("io.ktor:ktor-server-core:3.0.0")
     implementation("io.insert-koin:koin-core:4.0.0")
 }
 
-// BENAR: referensi ke version catalog terpusat
+// RIGHT: reference the central version catalog
 dependencies {
     implementation(libs.ktor.server.core)
     implementation(libs.koin.core)
@@ -141,11 +141,11 @@ dependencies {
 ```
 
 ```kotlin
-// SALAH: logika platform bocor ke commonMain KMP
+// WRONG: platform logic leaking into KMP commonMain
 // commonMain
 expect class FileStorage(context: android.content.Context)
 
-// BENAR: antarmuka bersih di commonMain, detail platform di actual
+// RIGHT: clean interface in commonMain, platform details in actual
 // commonMain
 expect class FileStorage() {
     fun read(name: String): String?
@@ -154,19 +154,19 @@ expect class FileStorage() {
 
 // androidMain
 actual class FileStorage {
-    actual fun read(name: String): String? { /* implementasi Android */ }
-    actual fun write(name: String, content: String) { /* implementasi Android */ }
+    actual fun read(name: String): String? { /* Android implementation */ }
+    actual fun write(name: String, content: String) { /* Android implementation */ }
 }
 ```
 
 ## Checklist
 
-- [ ] Kode dikelompokkan per fitur; kode bersama berada di `core`/`shared`.
-- [ ] Tidak ada dependensi melingkar dan fitur tidak mengimpor fitur lain langsung.
-- [ ] Nama package huruf kecil reverse-domain; nama modul huruf kecil bertanda hubung.
-- [ ] Struktur KMP menaruh logika di `commonMain`; `expect`/`actual` seperlunya saja.
-- [ ] Struktur Ktor memisahkan route, service, dan repository.
-- [ ] Semua versi terpusat di `gradle/libs.versions.toml`; tidak ada versi tertulis di file build modul.
-- [ ] Gradle wrapper ter-commit; build jalan dari clone bersih.
-- [ ] Tidak ada file rahasia ter-commit; contoh konfigurasi disediakan tanpa nilai asli.
-- [ ] Struktur folder test meniru struktur kode utama.
+- [ ] Code grouped by feature; shared code lives in `core`/`shared`.
+- [ ] No circular dependencies, and features do not import other features directly.
+- [ ] Package names are lowercase reverse-domain; module names are lowercase and hyphenated.
+- [ ] KMP structure keeps logic in `commonMain`; `expect`/`actual` only where needed.
+- [ ] Ktor structure separates routes, service, and repository.
+- [ ] All versions centralized in `gradle/libs.versions.toml`; no versions written in module build files.
+- [ ] Gradle wrapper committed; build runs from a clean clone.
+- [ ] No secret files committed; example configuration provided without real values.
+- [ ] Test folder structure mirrors the main code structure.

@@ -1,44 +1,39 @@
 # Nyawit Skill
 
-**Skill open source agar AI murah menghasilkan produk Kotlin yang profesional.**
+**An open-source skill that helps cheap AI models produce professional Kotlin products.**
 
-AI model kecil dan murah biasanya gagal bukan karena tidak bisa menulis kode, tapi karena konteksnya cepat penuh, ingatannya soal versi library sudah basi, dan ia berhenti sebelum memverifikasi hasil kerjanya. Nyawit Skill menambal tiga kelemahan itu:
+Small, cheap AI models usually fail not because they cannot write code, but because their context fills up fast, their knowledge of library versions is stale, and they stop before verifying their work. Nyawit Skill patches those three weaknesses:
 
-1. **Modular** — pengetahuan dipecah jadi modul kecil. AI hanya memuat modul yang relevan dengan tugasnya, jadi konteks tetap ringan.
-2. **Mutakhir** — ada modul khusus dokumentasi dan versi terbaru, lengkap dengan aturan kapan AI wajib memeriksa dokumentasi resmi sebelum menulis kode.
-3. **Terverifikasi** — setiap modul diakhiri checklist, dan ada loop debugging/verifikasi yang memaksa AI membuktikan kodenya compile dan test-nya lulus sebelum bilang selesai.
+1. **Modular** — knowledge is split into small modules. The AI loads only the modules relevant to its task, so context stays light.
+2. **Up to date** — a dedicated module covers the latest documentation and versions, with rules for when the AI must check official docs before writing code.
+3. **Verified** — every module ends with a checklist, and a debug/verify loop forces the AI to prove its code compiles and its tests pass before claiming done.
 
-Skill ini tidak terbatas di mobile. Cakupannya **semua framework berbasis Kotlin**: Android, Kotlin Multiplatform, Ktor server, Compose Multiplatform, Spring Boot dengan Kotlin, sampai Kotlin CLI dan library.
+This skill is not limited to mobile. It covers **every Kotlin-based framework**: Android, Kotlin Multiplatform, Ktor server, Compose Multiplatform, Spring Boot with Kotlin, Kotlin CLI, and libraries.
 
-## Instalasi
+## Installation
 
-Cara tercepat lewat **Bun** atau **Node**, tanpa clone manual:
-
-```bash
-bunx nyawit-skill            # pasang ke project saat ini
-npx nyawit-skill             # sama, lewat Node
-bunx nyawit-skill --global   # pasang global ke ~/.nyawit-skill
-npx nyawit-skill --global
-```
-
-Installer-nya menyalin skill ke `.nyawit-skill/` di project kamu dan otomatis menghubungkannya ke `AGENTS.md`. Untuk memperbarui: `bunx nyawit-skill update` (tambah `--global` untuk pemasangan global).
-
-Pendekatan dependency injection bisa dipilih sendiri saat memasang, dan AI wajib mengikutinya:
+The fastest way is with **Bun** or **Node**, no manual cloning:
 
 ```bash
-bunx nyawit-skill --di koin     # pilihan: koin | hilt | manual | kodein
+bunx github:nyawit-dev/nyawit-skill            # install into the current project
+npx github:nyawit-dev/nyawit-skill             # same, via Node
+bunx github:nyawit-dev/nyawit-skill --global   # install globally to ~/.nyawit-skill
+npx github:nyawit-dev/nyawit-skill --global
 ```
 
-Pilihan itu dicatat di `.nyawit-skill/config.md`. Kalau tidak dipilih saat instalasi, AI akan menanyakan pilihanmu sebelum menulis kode DI — bukan memutuskan sendiri.
+No npm account needed — the package is distributed straight from GitHub.
 
-Belum terbit di registry npm? Ambil langsung dari GitHub:
+The installer copies the skill into `.nyawit-skill/` in your project and automatically links it from `AGENTS.md`. To update: `bunx github:nyawit-dev/nyawit-skill update` (add `--global` for a global install).
+
+Your dependency injection approach is your choice, recorded at install time, and the AI must follow it:
 
 ```bash
-bunx github:nyawit-dev/nyawit-skill
-npx github:nyawit-dev/nyawit-skill
+bunx github:nyawit-dev/nyawit-skill --di koin   # choices: koin | hilt | manual | kodein
 ```
 
-Cara manual juga tetap didukung, **global** (sekali pasang untuk semua project) atau **per project** (ikut di dalam repo, cocok untuk tim):
+The choice is recorded in `.nyawit-skill/config.md`. If you do not choose at install time, the AI will ask for your preference before writing DI code instead of deciding on its own.
+
+Manual installation is also supported, **global** (install once for all projects) or **per project** (inside the repo, good for teams):
 
 ```bash
 # Global
@@ -48,29 +43,29 @@ git clone https://github.com/nyawit-dev/nyawit-skill.git ~/.nyawit-skill
 git submodule add https://github.com/nyawit-dev/nyawit-skill.git .nyawit-skill
 ```
 
-Lalu tambahkan satu baris ke file instruksi agen kamu (`AGENTS.md` / `CLAUDE.md`):
+Then add one line to your agent instruction file (`AGENTS.md` / `CLAUDE.md`):
 
 ```markdown
-Untuk tugas development Kotlin, baca dan ikuti .nyawit-skill/SKILL.md
+For Kotlin development tasks, read and follow .nyawit-skill/SKILL.md
 ```
 
-Panduan lengkap kedua cara, termasuk cara update dan verifikasi instalasi, ada di [INSTALL.md](INSTALL.md).
+Full instructions for both methods, including updates and install verification, are in [INSTALL.md](INSTALL.md).
 
-## Cara pakai
+## Usage
 
-Skill ini portabel untuk agen AI apa pun yang bisa membaca file Markdown:
+This skill is portable to any AI agent that can read Markdown files:
 
-1. Arahkan agen ke [`SKILL.md`](SKILL.md). File itu adalah pintu masuk dan router-nya.
-2. Agen memilih modul di [`modules/`](modules/) dan [`platforms/`](platforms/) sesuai tugas.
-3. Agen bekerja mengikuti workflow dan checklist di modul yang dipilih.
+1. Point the agent at [`SKILL.md`](SKILL.md). It is the entry point and router.
+2. The agent picks modules from [`modules/`](modules/) and [`platforms/`](platforms/) that match the task.
+3. The agent works following the workflow and checklists in the chosen modules.
 
-## Struktur
+## Structure
 
 ```
 nyawit-skill/
-├── SKILL.md                  # pintu masuk + router modul
-├── INSTALL.md                # instalasi global & per project
-├── modules/                  # lapis inti, berlaku di semua platform
+├── SKILL.md                  # entry point + module router
+├── INSTALL.md                # global & per-project installation
+├── modules/                  # core layer, applies to every platform
 │   ├── 01-code-writing.md
 │   ├── 02-latest-docs.md
 │   ├── 03-project-structure.md
@@ -80,7 +75,7 @@ nyawit-skill/
 │   ├── 07-unit-test.md
 │   ├── 08-build-ci-signing.md
 │   └── 09-debug-verify-loop.md
-├── platforms/                # lapis platform, muat sesuai jenis project
+├── platforms/                # platform layer, load per project type
 │   ├── android.md
 │   ├── kotlin-multiplatform.md
 │   ├── ktor-server.md
@@ -90,27 +85,23 @@ nyawit-skill/
 └── LICENSE
 ```
 
-Setiap modul memakai format yang sama: **aturan singkat → contoh benar vs salah → checklist**. Format ini yang paling mudah diikuti model kecil.
+Every module uses the same format: **short rules → right vs wrong examples → checklist**. That format is the easiest for small models to follow.
 
-## Standar hasil
+## Quality bar
 
-Skill ini menargetkan produk profesional, bukan sekadar kode yang jalan:
+This skill targets professional products, not just code that runs:
 
-- Compile bersih tanpa warning yang diabaikan, test lulus.
-- Struktur project rapi sejak awal, bukan ditambal belakangan.
-- Dependency injection dan logging diterapkan dengan benar, bukan asal tempel.
-- Tidak ada placeholder, TODO menggantung, atau kode mati.
-- Versi library mutakhir dan terverifikasi dari dokumentasi resmi.
-- Rilis ditandatangani dengan keystore stabil, bukan kunci acak tiap build.
+- Clean compile with no ignored warnings, tests passing.
+- Tidy project structure from the start, not patched later.
+- Dependency injection and logging done properly, not bolted on.
+- No placeholders, dangling TODOs, or dead code.
+- Up-to-date library versions verified against official documentation.
+- Releases signed with a stable keystore, not a random key per build.
 
-## Kontribusi
+## Contributing
 
-Lihat [CONTRIBUTING.md](CONTRIBUTING.md). Perbaikan modul, tambahan platform, dan contoh nyata sangat diterima.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Module fixes, new platforms, and real-world examples are very welcome.
 
-## Lisensi
+## License
 
 [MIT](LICENSE) © Nyawit Dev
-
----
-
-*English summary: Nyawit Skill is an open-source, modular skill that helps small/cheap AI models produce professional Kotlin products across all Kotlin-based frameworks — Android, Kotlin Multiplatform, Ktor, Compose Multiplatform, Spring Boot, CLI and libraries. It combines load-only-what-you-need knowledge modules, up-to-date documentation rules, and a verification loop. Install it globally or per project; see INSTALL.md.*

@@ -1,117 +1,112 @@
-# Instalasi
+# Installation
 
-Cara tercepat adalah lewat **Bun** atau **Node**. Cara manual (global / per project) juga tetap didukung di bawahnya.
+The fastest way is with **Bun** or **Node**. Manual installation (global / per project) is also supported below.
 
-## Cara 0 — Bun / Node (disarankan)
-
-```bash
-bunx nyawit-skill            # pasang ke project saat ini (./.nyawit-skill)
-npx nyawit-skill             # sama, lewat Node
-bunx nyawit-skill --global   # pasang global (~/.nyawit-skill)
-npx nyawit-skill --global
-```
-
-Installer menyalin file skill dan, untuk pemasangan per project, otomatis menambahkan baris penghubung ke `AGENTS.md` (membuatnya kalau belum ada, dan tidak menduplikasi baris kalau sudah ada).
-
-Memperbarui pemasangan:
+## Option 0 — Bun / Node (recommended)
 
 ```bash
-bunx nyawit-skill update            # project
-bunx nyawit-skill update --global   # global
+bunx github:nyawit-dev/nyawit-skill            # install into the current project (./.nyawit-skill)
+npx github:nyawit-dev/nyawit-skill             # same, via Node
+bunx github:nyawit-dev/nyawit-skill --global   # install globally (~/.nyawit-skill)
+npx github:nyawit-dev/nyawit-skill --global
 ```
 
-### Memilih dependency injection
+No npm account needed — the package is distributed straight from GitHub. A downloadable tarball is also attached to each [GitHub Release](https://github.com/nyawit-dev/nyawit-skill/releases).
 
-Pendekatan DI adalah pilihanmu, bukan keputusan AI. Catat pilihanmu saat memasang:
+The installer copies the skill files and, for per-project installs, automatically adds the linking line to `AGENTS.md` (creating it if missing, never duplicating the line).
+
+Updating an install:
 
 ```bash
-bunx nyawit-skill --di koin     # pilihan: koin | hilt | manual | kodein
-npx nyawit-skill --di hilt
+bunx github:nyawit-dev/nyawit-skill update            # project
+bunx github:nyawit-dev/nyawit-skill update --global   # global
 ```
 
-Pilihan dicatat di `.nyawit-skill/config.md` (atau `~/.nyawit-skill/config.md` untuk global) dan AI wajib mengikutinya. Mengganti pilihan cukup jalankan lagi dengan nilai baru. Kalau belum ada pilihan tercatat dan project belum memakai DI apa pun, AI akan menawarkan pilihan beserta trade-off-nya dan menunggu keputusanmu.
+### Choosing dependency injection
 
-Kalau paketnya belum ada di registry npm, ambil langsung dari GitHub:
+The DI approach is your choice, not the AI's. Record it at install time:
 
 ```bash
-bunx github:nyawit-dev/nyawit-skill
-npx github:nyawit-dev/nyawit-skill
+bunx github:nyawit-dev/nyawit-skill --di koin   # choices: koin | hilt | manual | kodein
+npx github:nyawit-dev/nyawit-skill --di hilt
 ```
 
-## Cara manual
+The choice is recorded in `.nyawit-skill/config.md` (or `~/.nyawit-skill/config.md` for global) and the AI must follow it. To change it, run the installer again with the new value. If no choice is recorded and the project does not use any DI yet, the AI will offer the options with their trade-offs and wait for your decision.
 
-Nyawit Skill bisa dipasang dengan dua cara: **global** (sekali pasang, dipakai semua project) atau **per project** (ikut di dalam repo project, jadi seluruh tim dan AI yang membuka project itu langsung memakainya). Keduanya sama-sama resmi didukung.
+## Manual installation
 
-## Cara 1 — Global
+Nyawit Skill can be installed two ways: **globally** (install once, use in every project) or **per project** (inside the project repo, so the whole team and any AI opening the project use it right away). Both are officially supported.
 
-Pasang sekali di home directory:
+## Option 1 — Global
+
+Install once in your home directory:
 
 ```bash
 git clone https://github.com/nyawit-dev/nyawit-skill.git ~/.nyawit-skill
 ```
 
-Lalu arahkan agen AI kamu ke file router-nya, `~/.nyawit-skill/SKILL.md`. Cara mengarahkannya tergantung agen yang dipakai:
+Then point your AI agent at the router file, `~/.nyawit-skill/SKILL.md`. How you point it depends on the agent:
 
-- Agen yang membaca file instruksi global (mis. `~/.config/.../AGENTS.md` atau sejenisnya): tambahkan satu baris instruksi:
+- Agents that read a global instruction file (e.g. `~/.config/.../AGENTS.md` or similar): add one instruction line:
 
   ```markdown
-  Untuk tugas development Kotlin, baca dan ikuti ~/.nyawit-skill/SKILL.md
+  For Kotlin development tasks, read and follow ~/.nyawit-skill/SKILL.md
   ```
 
-- Agen dengan folder skill global: buat symlink agar skill terdaftar sebagai skill global:
+- Agents with a global skills folder: symlink the skill so it registers as a global skill:
 
   ```bash
-  ln -s ~/.nyawit-skill <folder-skill-global-agen>/nyawit-kotlin-skill
+  ln -s ~/.nyawit-skill <agent-global-skills-folder>/nyawit-kotlin-skill
   ```
 
-Update ke versi terbaru cukup dengan:
+Update to the latest version with:
 
 ```bash
 git -C ~/.nyawit-skill pull
 ```
 
-## Cara 2 — Per project
+## Option 2 — Per project
 
-### Opsi A: git submodule (disarankan untuk tim)
+### A: git submodule (recommended for teams)
 
-Skill ikut ter-versioning bersama project, dan update-nya terkontrol:
+The skill is versioned with the project and updates are controlled:
 
 ```bash
 git submodule add https://github.com/nyawit-dev/nyawit-skill.git .nyawit-skill
-git commit -m "Tambah Nyawit Skill"
+git commit -m "Add Nyawit Skill"
 ```
 
-Anggota tim yang clone project tinggal menjalankan `git submodule update --init`.
+Teammates cloning the project just run `git submodule update --init`.
 
-### Opsi B: salin langsung
+### B: copy directly
 
-Untuk project pribadi atau yang tidak mau submodule:
+For personal projects or when you do not want a submodule:
 
 ```bash
 git clone --depth 1 https://github.com/nyawit-dev/nyawit-skill.git .nyawit-skill
 rm -rf .nyawit-skill/.git
 ```
 
-Lalu commit folder `.nyawit-skill/` bersama project, atau tambahkan ke `.gitignore` kalau hanya untuk pemakaian pribadi.
+Then commit the `.nyawit-skill/` folder with the project, or add it to `.gitignore` if it is only for personal use.
 
-### Hubungkan ke agen
+### Link it to the agent
 
-Tambahkan baris ini ke file instruksi project kamu (`AGENTS.md`, `CLAUDE.md`, atau sejenisnya di root project):
+Add this line to your project's instruction file (`AGENTS.md`, `CLAUDE.md`, or similar at the project root):
 
 ```markdown
-Untuk tugas development Kotlin, baca dan ikuti .nyawit-skill/SKILL.md
+For Kotlin development tasks, read and follow .nyawit-skill/SKILL.md
 ```
 
-Tanpa baris itu agen tidak tahu skill-nya ada. Dengan baris itu, agen akan membaca router `SKILL.md` dan memuat modul yang relevan dengan tugasnya.
+Without that line the agent does not know the skill exists. With it, the agent reads the `SKILL.md` router and loads the modules relevant to its task.
 
-## Verifikasi instalasi
+## Verifying the installation
 
-Pastikan file router dan modulnya ada:
+Make sure the router and modules exist:
 
 ```bash
 ls .nyawit-skill/SKILL.md .nyawit-skill/modules/ .nyawit-skill/platforms/
 ```
 
-(ganti `.nyawit-skill` dengan `~/.nyawit-skill` untuk instalasi global).
+(replace `.nyawit-skill` with `~/.nyawit-skill` for a global install).
 
-Lalu uji dengan memberi agen tugas Kotlin kecil, misalnya "tambah unit test untuk fungsi ini". Agen yang terhubung dengan benar akan menyebut modul yang ia muat (untuk tugas itu: `modules/07-unit-test.md`) dan mengakhiri pekerjaannya dengan checklist verifikasi.
+Then test it by giving the agent a small Kotlin task, e.g. "add a unit test for this function". A correctly linked agent will name the module it loaded (for that task: `modules/07-unit-test.md`) and finish with a verification checklist.

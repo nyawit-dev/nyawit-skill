@@ -1,72 +1,72 @@
-# Platform — Kotlin CLI dan Library
+# Platform — Kotlin CLI and Library
 
-CLI dan library adalah produk yang dipakai orang lain dari terminal dan dari kode mereka. Modul ini mengatur struktur CLI yang sopan dan API library yang stabil.
+CLIs and libraries are products other people use from their terminal and from their code. This module governs well-mannered CLI structure and a stable library API.
 
-## Aturan
+## Rules
 
-### Struktur CLI
+### CLI structure
 
-- Fungsi `main` tipis: parse argumen, panggil logika, tentukan exit code. Logika inti berada di kelas/fungsi yang bisa ditest tanpa menjalankan proses.
-- Gunakan library parsing argumen yang matang (Clikt atau kotlinx-cli) untuk CLI yang tumbuh; parsing manual hanya untuk alat sekali pakai.
-- Sediakan `--help` yang jelas untuk setiap perintah dan subperintah, dengan contoh pemakaian.
-- Pisahkan output: hasil utama ke **stdout**, pesan diagnostik dan error ke **stderr**. Ini membuat CLI bisa di-pipe dengan benar.
-- Dukung mode senyap/verbose (`--quiet`, `--verbose`) dan matikan warna saat output bukan terminal atau ada flag `--no-color`.
+- Keep the `main` function thin: parse arguments, call the logic, determine the exit code. Core logic lives in classes/functions that can be tested without running a process.
+- Use a mature argument-parsing library (Clikt or kotlinx-cli) for a growing CLI; manual parsing is only for throwaway tools.
+- Provide clear `--help` for every command and subcommand, with usage examples.
+- Separate output: primary results to **stdout**, diagnostic messages and errors to **stderr**. This lets the CLI be piped correctly.
+- Support quiet/verbose modes (`--quiet`, `--verbose`) and disable color when output is not a terminal or `--no-color` is passed.
 
-### Exit code dan error
+### Exit codes and errors
 
-- Exit code `0` hanya untuk sukses. Kegagalan memakai kode bukan nol yang konsisten: `1` untuk error umum, `2` untuk kesalahan pemakaian argumen.
-- Pesan error untuk pengguna harus manusiawi: apa yang salah dan bagaimana memperbaikinya. Stack trace hanya muncul pada mode `--verbose`/debug.
-- Validasi argumen di awal dan gagal cepat sebelum melakukan pekerjaan sebagian.
-- Operasi yang mengubah data penting menyediakan `--dry-run` dan/atau konfirmasi, kecuali ada flag `--force` eksplisit.
-- CLI tidak boleh menggantung tanpa kabar pada operasi lama: tampilkan progres atau status berkala.
+- Exit code `0` is only for success. Failures use consistent non-zero codes: `1` for general errors, `2` for argument usage errors.
+- Error messages for users must be humane: what went wrong and how to fix it. Stack traces appear only in `--verbose`/debug mode.
+- Validate arguments up front and fail fast before doing partial work.
+- Operations that change important data provide `--dry-run` and/or confirmation, unless an explicit `--force` flag is given.
+- A CLI must not hang silently on long operations: show progress or periodic status.
 
-### API publik library
+### Public library API
 
-- Aktifkan **explicit API mode** (`explicitApi()`) agar setiap deklarasi publik wajib menyatakan visibilitas dan tipe return secara eksplisit. API tidak bocor tanpa sengaja.
-- Permukaan API sekecil mungkin: yang tidak perlu publik dibuat `internal` atau `private`.
-- Ikuti semantic versioning secara ketat: perubahan yang merusak kompatibilitas menaikkan major; penambahan API menaikkan minor; bugfix menaikkan patch.
-- Deprekasi sebelum menghapus: tandai `@Deprecated` dengan pesan dan penggantinya minimal satu rilis sebelum penghapusan.
-- Hindari mengekspos tipe dari dependensi transitif di API publik; bungkus dengan tipe sendiri agar bebas mengganti implementasi.
-- Fungsi publik memvalidasi argumen dan melempar exception yang terdokumentasi, bukan crash acak.
+- Enable **explicit API mode** (`explicitApi()`) so every public declaration must state its visibility and return type explicitly. The API does not leak by accident.
+- Keep the API surface as small as possible: anything that does not need to be public is `internal` or `private`.
+- Follow semantic versioning strictly: breaking changes bump major; API additions bump minor; bug fixes bump patch.
+- Deprecate before removing: mark with `@Deprecated`, with a message and its replacement, at least one release before removal.
+- Avoid exposing types from transitive dependencies in the public API; wrap them in your own types so you are free to change the implementation.
+- Public functions validate arguments and throw documented exceptions, not random crashes.
 
-### Dokumentasi dan publikasi
+### Documentation and publishing
 
-- Setiap deklarasi publik punya **KDoc**: apa fungsinya, parameter, return, dan exception yang mungkin. Sertakan contoh singkat untuk API utama.
-- README berisi: kegunaan, instalasi (koordinat Maven/Gradle), contoh pemakaian minimal yang benar-benar jalan, dan lisensi.
-- Publikasikan ke Maven Central (atau GitHub Packages) dengan metadata lengkap: nama, deskripsi, lisensi, URL repo, dan artifact sources/javadoc.
-- Tandatangani artifact rilis sesuai syarat Maven Central; kredensial publikasi disimpan sebagai secret CI, bukan di repo.
-- Rilis dibuat dari tag Git lewat CI, sama seperti aplikasi: tidak ada unggahan manual dari laptop.
-- Sediakan CHANGELOG yang mencatat perubahan per versi, terutama perubahan yang merusak.
+- Every public declaration has **KDoc**: what it does, parameters, return value, and possible exceptions. Include a short example for the main API.
+- The README contains: purpose, installation (Maven/Gradle coordinates), a minimal usage example that actually runs, and the license.
+- Publish to Maven Central (or GitHub Packages) with complete metadata: name, description, license, repo URL, and sources/javadoc artifacts.
+- Sign release artifacts as Maven Central requires; publishing credentials are stored as CI secrets, not in the repo.
+- Releases are made from a Git tag via CI, just like applications: no manual uploads from a laptop.
+- Provide a CHANGELOG recording changes per version, especially breaking changes.
 
-### Pengujian
+### Testing
 
-- Logika inti CLI ditest sebagai unit test biasa; parsing argumen dan exit code ditest terpisah.
-- Library ditest dari sudut pandang pemakai: hanya API publik yang disentuh test integrasi.
-- Uji kompatibilitas biner bila library dipakai luas (mis. binary-compatibility-validator) agar perubahan API tidak sengaja terdeteksi di CI.
+- Core CLI logic is tested as plain unit tests; argument parsing and exit codes are tested separately.
+- The library is tested from the user's point of view: integration tests touch only the public API.
+- Check binary compatibility when the library is widely used (e.g. binary-compatibility-validator) so accidental API changes are caught in CI.
 
-## Contoh
+## Examples
 
 ```kotlin
-// SALAH: semua di main, error dan hasil bercampur, exit code selalu 0
+// WRONG: everything in main, errors and results mixed, exit code always 0
 fun main(args: Array<String>) {
-    val file = File(args[0]) // crash bila argumen kosong
-    println("Memproses...")
+    val file = File(args[0]) // crashes when arguments are empty
+    println("Processing...")
     println(file.readText().uppercase())
 }
 
-// BENAR: main tipis, exit code jelas, error ke stderr
+// RIGHT: thin main, clear exit codes, errors to stderr
 fun main(args: Array<String>) {
     exitProcess(run(args))
 }
 
 fun run(args: Array<String>): Int {
     if (args.isEmpty()) {
-        System.err.println("Pemakaian: nyawit-upper <file>")
+        System.err.println("Usage: nyawit-upper <file>")
         return 2
     }
     val file = File(args[0])
     if (!file.isFile) {
-        System.err.println("File tidak ditemukan: ${file.path}")
+        System.err.println("File not found: ${file.path}")
         return 1
     }
     println(file.readText().uppercase())
@@ -75,14 +75,14 @@ fun run(args: Array<String>): Int {
 ```
 
 ```kotlin
-// BENAR: CLI dengan Clikt, help dan validasi bawaan
+// RIGHT: CLI with Clikt, built-in help and validation
 class UpperCommand : CliktCommand(name = "nyawit-upper") {
-    private val file by argument(help = "File teks yang akan diubah")
+    private val file by argument(help = "Text file to transform")
         .file(mustExist = true, canBeDir = false)
     private val verbose by option("--verbose").flag()
 
     override fun run() {
-        if (verbose) echo("Memproses ${file.path}", err = true)
+        if (verbose) echo("Processing ${file.path}", err = true)
         echo(file.readText().uppercase())
     }
 }
@@ -91,25 +91,25 @@ fun main(args: Array<String>) = UpperCommand().main(args)
 ```
 
 ```kotlin
-// SALAH: API publik bocor tanpa tipe dan visibilitas jelas
-fun hitungTotal(items: List<Int>) = items.sum() // tipe return implisit
+// WRONG: public API leaking without clear types and visibility
+fun hitungTotal(items: List<Int>) = items.sum() // implicit return type
 
-// BENAR: explicit API mode, KDoc lengkap, validasi argumen
+// RIGHT: explicit API mode, complete KDoc, argument validation
 /**
- * Menghitung total harga seluruh item.
+ * Calculates the total price of all items.
  *
- * @param items daftar harga per item, tidak boleh negatif.
- * @return jumlah seluruh harga.
- * @throws IllegalArgumentException bila ada harga negatif.
+ * @param items the price of each item; must not be negative.
+ * @return the sum of all prices.
+ * @throws IllegalArgumentException if any price is negative.
  */
 public fun hitungTotal(items: List<Int>): Int {
-    require(items.all { it >= 0 }) { "Harga tidak boleh negatif" }
+    require(items.all { it >= 0 }) { "Prices must not be negative" }
     return items.sum()
 }
 ```
 
 ```kotlin
-// BENAR: explicit API mode diaktifkan di build library
+// RIGHT: explicit API mode enabled in the library build
 kotlin {
     explicitApi()
 }
@@ -117,13 +117,13 @@ kotlin {
 
 ## Checklist
 
-- [ ] `main` tipis; logika inti terpisah dan bisa ditest.
-- [ ] Parsing argumen memakai Clikt/kotlinx-cli; `--help` jelas dengan contoh.
-- [ ] Hasil ke stdout, diagnostik/error ke stderr; warna bisa dimatikan.
-- [ ] Exit code benar: 0 sukses, bukan nol untuk gagal, 2 untuk salah pakai.
-- [ ] Pesan error manusiawi; stack trace hanya di mode verbose.
-- [ ] Operasi berisiko punya `--dry-run`/konfirmasi.
-- [ ] Library memakai explicit API mode; permukaan API minimal.
-- [ ] Semantic versioning ketat; deprekasi sebelum penghapusan.
-- [ ] KDoc lengkap untuk API publik; README dengan contoh yang jalan.
-- [ ] Publikasi Maven dari CI bertag, artifact ditandatangani, CHANGELOG terawat.
+- [ ] `main` is thin; core logic is separate and testable.
+- [ ] Argument parsing uses Clikt/kotlinx-cli; `--help` is clear with examples.
+- [ ] Results go to stdout, diagnostics/errors to stderr; color can be disabled.
+- [ ] Exit codes are correct: 0 for success, non-zero for failure, 2 for usage errors.
+- [ ] Error messages are humane; stack traces appear only in verbose mode.
+- [ ] Risky operations have `--dry-run`/confirmation.
+- [ ] The library uses explicit API mode; the API surface is minimal.
+- [ ] Semantic versioning is strict; deprecation precedes removal.
+- [ ] KDoc is complete for the public API; the README has a working example.
+- [ ] Maven publishing runs from tagged CI, artifacts are signed, the CHANGELOG is maintained.

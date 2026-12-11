@@ -1,51 +1,51 @@
 # Platform — Kotlin Multiplatform (KMP)
 
-KMP berbagi logika bisnis antar-platform tanpa memaksa UI yang sama. Modul ini mengatur batas kode bersama, expect/actual, dan pilihan library multiplatform.
+KMP shares business logic across platforms without forcing a shared UI. This module governs the boundaries of shared code, expect/actual, and the choice of multiplatform libraries.
 
-## Aturan
+## Rules
 
-### Batas kode bersama
+### Shared code boundaries
 
-- Taruh di `commonMain`: logika bisnis, model domain, repository, use case, validasi, dan state management. Inilah yang paling berharga untuk dibagi.
-- Taruh di source set platform (`androidMain`, `iosMain`, `desktopMain`, `wasmJsMain`): hal yang menyentuh API platform — file system, notifikasi, izin, sensor, penyimpanan aman.
-- **Berbagi logika, jangan memaksa berbagi UI.** UI boleh berbeda per platform agar terasa native; bila memakai Compose Multiplatform, tetap sesuaikan navigasi dan pola interaksi per platform.
-- Kode `commonMain` tidak boleh mengimpor API platform (mis. `android.*`, `java.io.File`). Jika butuh, buat abstraksi.
-- Struktur source set mengikuti hierarki target; manfaatkan source set perantara (`appleMain`, `jvmMain`) untuk kode yang dibagi sebagian platform.
+- Put in `commonMain`: business logic, domain models, repositories, use cases, validation, and state management. This is what is most valuable to share.
+- Put in platform source sets (`androidMain`, `iosMain`, `desktopMain`, `wasmJsMain`): anything that touches platform APIs — file system, notifications, permissions, sensors, secure storage.
+- **Share logic; do not force a shared UI.** The UI may differ per platform so it feels native; when using Compose Multiplatform, still adapt navigation and interaction patterns per platform.
+- `commonMain` code must not import platform APIs (e.g. `android.*`, `java.io.File`). If needed, create an abstraction.
+- The source set structure follows the target hierarchy; use intermediate source sets (`appleMain`, `jvmMain`) for code shared by a subset of platforms.
 
 ### expect/actual
 
-- Gunakan `expect`/`actual` hanya untuk kemampuan platform yang benar-benar berbeda implementasinya (mis. `expect fun platformName(): String`, penyimpanan key-value, UUID).
-- Utamakan interface + dependency injection daripada expect/actual bila perilaku bisa disuntikkan; interface lebih mudah ditest dengan fake.
-- Setiap `expect` wajib punya `actual` di semua target; target baru tidak boleh tertinggal sampai build merah lama.
-- Jaga permukaan expect sekecil mungkin. Semakin besar, semakin sulit dipelihara.
+- Use `expect`/`actual` only for platform capabilities whose implementations genuinely differ (e.g. `expect fun platformName(): String`, key-value storage, UUID).
+- Prefer interfaces + dependency injection over expect/actual when behavior can be injected; interfaces are easier to test with fakes.
+- Every `expect` must have an `actual` in all targets; a new target must not be left behind until the build has been red for a long time.
+- Keep the expect surface as small as possible. The larger it is, the harder it is to maintain.
 
-### Library multiplatform
+### Multiplatform libraries
 
-- Jaringan: **Ktor client** dengan engine per platform (OkHttp Android, Darwin iOS, CIO/JVM desktop).
-- Serialisasi: **kotlinx.serialization** di semua target.
-- Database lokal: **SQLDelight** atau **Room KMP**; pilih satu dan konsisten.
-- DI: **Koin** untuk multiplatform. Logging: **Kermit**. Tanggal/waktu: **kotlinx-datetime**. Pengaturan sederhana: **multiplatform-settings**.
-- Hindari library JVM-only di `commonMain` (mis. Gson, Retrofit, `java.time`). Periksa dukungan target sebelum menambahkan dependensi.
-- Semua versi dikelola di version catalog, termasuk plugin KMP dan Compose Multiplatform.
+- Networking: **Ktor client** with a per-platform engine (OkHttp on Android, Darwin on iOS, CIO/JVM on desktop).
+- Serialization: **kotlinx.serialization** on all targets.
+- Local database: **SQLDelight** or **Room KMP**; pick one and be consistent.
+- DI: **Koin** for multiplatform. Logging: **Kermit**. Date/time: **kotlinx-datetime**. Simple settings: **multiplatform-settings**.
+- Avoid JVM-only libraries in `commonMain` (e.g. Gson, Retrofit, `java.time`). Check target support before adding a dependency.
+- All versions are managed in the version catalog, including the KMP and Compose Multiplatform plugins.
 
-### Target dan pengujian
+### Targets and testing
 
-- Nyatakan target secara eksplisit di `build.gradle.kts`: `androidTarget()`, `iosArm64()`, `iosSimulatorArm64()`, `jvm("desktop")`, `wasmJs()` sesuai kebutuhan nyata, bukan semua target sekaligus tanpa alasan.
-- Test logika bersama di `commonTest` dengan `kotlin.test` agar berjalan di semua target.
-- Build dan test minimal satu target non-Android di CI agar kode bersama tidak diam-diam bergantung pada Android.
-- Untuk iOS, hasilkan XCFramework dan integrasikan lewat Swift Package Manager/CocoaPods secara terdokumentasi.
-- Perhatikan perbedaan threading dan memori Kotlin/Native: hindari state global mutable yang dibagi antar-thread tanpa sinkronisasi.
+- Declare targets explicitly in `build.gradle.kts`: `androidTarget()`, `iosArm64()`, `iosSimulatorArm64()`, `jvm("desktop")`, `wasmJs()` according to real needs, not every target at once without a reason.
+- Test shared logic in `commonTest` with `kotlin.test` so it runs on all targets.
+- Build and test at least one non-Android target in CI so shared code does not silently depend on Android.
+- For iOS, produce an XCFramework and integrate it via Swift Package Manager/CocoaPods in a documented way.
+- Watch out for Kotlin/Native threading and memory differences: avoid mutable global state shared across threads without synchronization.
 
-### Arsitektur
+### Architecture
 
-- Lapisan domain tidak tahu platform apa pun; lapisan data menyembunyikan sumber (jaringan/database) di balik repository interface.
-- ViewModel/presenter bersama boleh dipakai bila memakai library yang mendukungnya (mis. lifecycle-viewmodel KMP), tetapi siklus hidup UI tetap urusan platform.
-- Kesalahan platform diterjemahkan menjadi error domain di batas repository, bukan bocor ke UI bersama.
+- The domain layer knows nothing about any platform; the data layer hides its sources (network/database) behind repository interfaces.
+- A shared ViewModel/presenter may be used when a library supports it (e.g. lifecycle-viewmodel KMP), but the UI lifecycle remains a platform concern.
+- Platform errors are translated into domain errors at the repository boundary, not leaked into the shared UI.
 
-## Contoh
+## Examples
 
 ```kotlin
-// SALAH: API Android bocor ke commonMain
+// WRONG: Android API leaking into commonMain
 // commonMain
 import android.content.Context
 class Settings(private val context: Context) {
@@ -53,7 +53,7 @@ class Settings(private val context: Context) {
         context.getSharedPreferences("app", 0).edit().putString("token", token).apply()
 }
 
-// BENAR: interface di commonMain, implementasi per platform via DI
+// RIGHT: interface in commonMain, per-platform implementation via DI
 // commonMain
 interface TokenStorage {
     fun save(token: String)
@@ -69,7 +69,7 @@ class AndroidTokenStorage(context: Context) : TokenStorage {
 ```
 
 ```kotlin
-// BENAR: expect/actual kecil untuk kemampuan platform
+// RIGHT: small expect/actual for a platform capability
 // commonMain
 expect fun randomUuid(): String
 
@@ -81,7 +81,7 @@ actual fun randomUuid(): String = platform.Foundation.NSUUID().UUIDString
 ```
 
 ```kotlin
-// BENAR: target dinyatakan eksplisit sesuai kebutuhan
+// RIGHT: targets declared explicitly according to need
 kotlin {
     androidTarget()
     iosArm64()
@@ -107,11 +107,11 @@ kotlin {
 
 ## Checklist
 
-- [ ] `commonMain` hanya berisi logika bersama, bebas impor API platform.
-- [ ] UI tidak dipaksa sama; perbedaan platform dihormati.
-- [ ] expect/actual kecil dan lengkap di semua target; interface+DI diutamakan.
-- [ ] Library multiplatform: Ktor client, kotlinx.serialization, SQLDelight/Room KMP, Koin, Kermit.
-- [ ] Tidak ada library JVM-only di kode bersama.
-- [ ] Target dinyatakan eksplisit sesuai kebutuhan nyata.
-- [ ] Test logika di `commonTest`; CI membangun minimal satu target non-Android.
-- [ ] Error platform diterjemahkan menjadi error domain di batas repository.
+- [ ] `commonMain` contains only shared logic, free of platform API imports.
+- [ ] The UI is not forced to be identical; platform differences are respected.
+- [ ] expect/actual is small and complete on all targets; interface + DI is preferred.
+- [ ] Multiplatform libraries: Ktor client, kotlinx.serialization, SQLDelight/Room KMP, Koin, Kermit.
+- [ ] No JVM-only libraries in shared code.
+- [ ] Targets are declared explicitly according to real needs.
+- [ ] Logic is tested in `commonTest`; CI builds at least one non-Android target.
+- [ ] Platform errors are translated into domain errors at the repository boundary.
