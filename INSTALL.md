@@ -139,6 +139,26 @@ ls .nyawit-skill/SKILL.md .nyawit-skill/modules/ .nyawit-skill/platforms/
 
 Then test it by giving the agent a small Kotlin task, e.g. "add a unit test for this function". A correctly linked agent will name the module it loaded (for that task: `modules/07-unit-test.md`) and finish with a verification checklist.
 
+## Framework selection and auto-detection
+
+Platform guidance never mixes. The installer detects the project framework
+from its build files (Gradle plugins, version catalog, AndroidManifest) and
+installs **only that framework's platform module** — a Ktor project gets
+`platforms/ktor-server.md`, not Android rules. Android TV (leanback) and
+Wear OS are detected from the manifest.
+
+```bash
+bunx github:nyawit-dev/nyawit-skill                      # auto-detect
+bunx github:nyawit-dev/nyawit-skill --framework spring   # choose explicitly
+bunx github:nyawit-dev/nyawit-skill --framework all      # install every platform
+```
+
+Frameworks: `android`, `android-tv`, `wear-os`, `ktor`, `kmp`,
+`compose-multiplatform`, `spring`, `cli`, `wasm`. Presets imply their
+framework. The choice is recorded as `framework:` in
+`.nyawit-skill/config.md` and stated in `AGENTS.md`. If nothing is detected
+(empty/new project), all platforms are installed and the installer says so.
+
 ## Language pack
 
 ```bash

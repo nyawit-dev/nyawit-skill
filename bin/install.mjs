@@ -11,7 +11,7 @@
 //   nyawit-skill check                  check for a newer Nyawit Skill release
 //   nyawit-skill update                 update the project install
 //   nyawit-skill --help
-import { cpSync, existsSync, mkdirSync, readFileSync, appendFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, appendFileSync, writeFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -55,6 +55,24 @@ const CHOICES = {
   "dynamic-color": ["yes", "no"],
   "analytics": ["none", "firebase", "self-hosted"],
   "feature-flags": ["none", "remote-config", "self-hosted"],
+  "framework": ["android", "android-tv", "wear-os", "ktor", "kmp", "compose-multiplatform", "spring", "cli", "wasm", "desktop", "web-js", "micronaut", "quarkus", "serverless", "data-batch", "gradle-plugin", "intellij-plugin", "chat-bot", "game", "native", "grpc"],
+  "desktop-ui": ["compose", "javafx"],
+  "web-framework": ["kobweb", "kvision", "fritz2", "react", "plain"],
+  "jvm-framework": ["micronaut", "quarkus"],
+  "serverless-platform": ["aws-lambda", "gcp", "azure", "self-hosted"],
+  "messaging": ["kafka", "rabbitmq", "none"],
+  "batch-framework": ["spring-batch", "coroutines", "quartz"],
+  "plugin-publishing": ["gradle-portal", "maven", "internal"],
+  "plugin-ui": ["jewel", "swing"],
+  "bot-platform": ["telegram", "discord", "whatsapp"],
+  "game-engine": ["libgdx", "korge", "lwjgl"],
+  "native-target": ["linux", "macos", "windows", "raspberry-pi"],
+  "grpc-runtime": ["grpc-kotlin", "armeria"],
+  "distribution": ["jpackage", "conveyor", "store"],
+  "auto-update": ["conveyor", "manual", "none"],
+  "native-image": ["yes", "no"],
+  "runtime": ["jvm", "native"],
+  "iac": ["terraform", "sam", "cdk", "serverless-framework"],
 };
 
 // Shortcut flags mapped to config keys.
@@ -123,6 +141,8 @@ Usage:
   nyawit-skill --preset <name> Start from a preset: ${Object.keys(PRESETS).join(" | ")}
   nyawit-skill --agent <name>  Also generate an agent instruction file:
                                cursor | copilot | gemini | claude | all
+  nyawit-skill --framework android|ktor|kmp|compose-multiplatform|spring|cli|android-tv|wear-os|wasm|all
+                               Install only that framework's platform module (auto-detected from build files when omitted)
   nyawit-skill --lang id       Install the Indonesian language pack (default: en)
   nyawit-skill export-profile [file]   Export recorded choices as a shareable profile
   nyawit-skill import-profile <file>   Import a shared choice profile
@@ -144,7 +164,86 @@ Examples with Bun / Node:
   npx github:nyawit-dev/nyawit-skill --global --style ktlint`);
 }
 
-function installSkill(targetDir, lang = "en") {
+const FRAMEWORKS = {
+  "android": "platforms/android.md",
+  "android-tv": "platforms/android-tv.md",
+  "wear-os": "platforms/wear-os.md",
+  "ktor": "platforms/ktor-server.md",
+  "kmp": "platforms/kotlin-multiplatform.md",
+  "compose-multiplatform": "platforms/compose-multiplatform.md",
+  "spring": "platforms/spring-kotlin.md",
+  "cli": "platforms/kotlin-cli-library.md",
+  "wasm": "platforms/kotlin-wasm.md",
+  "desktop": "platforms/desktop.md",
+  "web-js": "platforms/kotlin-js-web.md",
+  "micronaut": "platforms/micronaut-quarkus.md",
+  "quarkus": "platforms/micronaut-quarkus.md",
+  "serverless": "platforms/serverless.md",
+  "data-batch": "platforms/data-batch.md",
+  "gradle-plugin": "platforms/gradle-plugin.md",
+  "intellij-plugin": "platforms/intellij-plugin.md",
+  "chat-bot": "platforms/chat-bot.md",
+  "game": "platforms/game.md",
+  "native": "platforms/kotlin-native-iot.md",
+  "grpc": "platforms/grpc-service.md",
+};
+const PRESET_FRAMEWORK = {
+  "android-app": "android",
+  "ktor-api": "ktor",
+  "kmp-library": "kmp",
+  "compose-multiplatform": "compose-multiplatform",
+};
+
+// Detect the project's framework from its build files so platform guidance
+// never mixes: an Android project should not carry Ktor server rules.
+function detectFramework(projectDir) {
+  const signals = [];
+  const readIf = (p) => { try { return readFileSync(p, "utf8"); } catch { return ""; } };
+  let buildText = "";
+  const scan = (dir, depth) => {
+    if (depth > 4) return;
+    let entries = [];
+    try { entries = readdirSync(dir); } catch { return; }
+    for (const entry of entries) {
+      if (entry === "node_modules" || entry === ".git" || entry === ".nyawit-skill" || entry === "build") continue;
+      const p = join(dir, entry);
+      let st;
+      try { st = statSync(p); } catch { continue; }
+      if (st.isDirectory()) scan(p, depth + 1);
+      else if (/^(build|settings)\.gradle(\.kts)?$/.test(entry) || entry === "libs.versions.toml" || entry === "pom.xml") {
+        buildText += readIf(p) + "\n";
+      } else if (entry === "AndroidManifest.xml") {
+        buildText += "\nANDROID_MANIFEST\n" + readIf(p);
+      }
+    }
+  };
+  scan(projectDir, 0);
+  const has = (re) => re.test(buildText);
+  if (has(/leanback|android\.hardware\.type\.television/)) signals.push("android-tv");
+  else if (has(/com\.google\.android\.wearable|wearable/)) signals.push("wear-os");
+  else if (has(/ANDROID_MANIFEST|com\.android\.(application|library)/)) signals.push("android");
+  if (has(/io\.ktor/)) signals.push("ktor");
+  if (has(/org\.jetbrains\.compose|compose-multiplatform/)) signals.push("compose-multiplatform");
+  else if (has(/kotlin\(["']multiplatform["']\)|org\.jetbrains\.kotlin\.multiplatform|kotlin-multiplatform/)) signals.push("kmp");
+  if (has(/org\.springframework|spring-boot/)) signals.push("spring");
+  if (has(/wasmJs|wasmWasi|kotlin-wasm/)) signals.push("wasm");
+  if (has(/org\.jetbrains\.intellij|intellij-platform/)) signals.push("intellij-plugin");
+  if (has(/java-gradle-plugin|com\.gradle\.plugin-publish|gradle-plugin/)) signals.push("gradle-plugin");
+  if (has(/io\.micronaut/)) signals.push("micronaut");
+  if (has(/io\.quarkus/)) signals.push("quarkus");
+  if (has(/grpc-kotlin|io\.grpc/)) signals.push("grpc");
+  if (has(/aws-lambda|com\.amazonaws|serverless/)) signals.push("serverless");
+  if (has(/spring-batch|org\.apache\.kafka|kotlinx-dataframe|dataframe/)) signals.push("data-batch");
+  if (has(/tgbotapi|telegram|dev\.kord|net\.dv8tion/)) signals.push("chat-bot");
+  if (has(/libgdx|com\.badlogicgames|korge|lwjgl/)) signals.push("game");
+  if (has(/compose\.desktop|org\.openjfx|javafx/)) signals.push("desktop");
+  if (has(/kotlin\(["']js["']\)|kotlin-js|kobweb|kvision/)) signals.push("web-js");
+  if (has(/linuxX64|mingwX64|macosArm64|kotlin-native|pi4j/)) signals.push("native");
+  if (signals.length === 0 && has(/kotlin\(["']jvm["']\)|org\.jetbrains\.kotlin\.jvm/)) signals.push("cli");
+  return signals;
+}
+
+function installSkill(targetDir, lang = "en", framework = "all") {
   mkdirSync(targetDir, { recursive: true });
   const langRoot = join(packageRoot, "lang", lang);
   for (const item of SKILL_FILES) {
@@ -160,6 +259,14 @@ function installSkill(targetDir, lang = "en") {
     if (lang !== "en" && existsSync(localized)) {
       cpSync(localized, join(targetDir, item), { recursive: true, force: true });
     }
+  }
+  if (framework !== "all") {
+    // Keep only this framework's platform module so guidance never mixes.
+    const keep = FRAMEWORKS[framework];
+    for (const file of new Set(Object.values(FRAMEWORKS))) {
+      if (file !== keep) rmSync(join(targetDir, file), { force: true });
+    }
+    console.log(`Framework: ${framework} (only ${FRAMEWORKS[framework]} installed)`);
   }
   writeFileSync(join(targetDir, "VERSION"), packageVersion() + "\n");
   if (lang !== "en") console.log(`Language pack applied: ${lang} (untranslated files fall back to English)`);
@@ -209,7 +316,12 @@ promoted into custom/ rules or proposed upstream.
   }
 }
 
-function linkAgentFile(projectDir) {
+function agentLine(framework) {
+  if (!framework || framework === "all") return AGENT_LINE;
+  return `${AGENT_LINE} This project framework: ${framework}; load .nyawit-skill/${FRAMEWORKS[framework]} as the platform module.`;
+}
+
+function linkAgentFile(projectDir, framework = "all") {
   const agentsPath = join(projectDir, "AGENTS.md");
   if (existsSync(agentsPath)) {
     const current = readFileSync(agentsPath, "utf8");
@@ -217,10 +329,10 @@ function linkAgentFile(projectDir) {
       console.log("AGENTS.md is already linked to Nyawit Skill.");
       return;
     }
-    appendFileSync(agentsPath, `\n${AGENT_LINE}\n`);
+    appendFileSync(agentsPath, `\n${agentLine(framework)}\n`);
     console.log("Linking line added to AGENTS.md.");
   } else {
-    writeFileSync(agentsPath, `# Agent Instructions\n\n${AGENT_LINE}\n`);
+    writeFileSync(agentsPath, `# Agent Instructions\n\n${agentLine(framework)}\n`);
     console.log("AGENTS.md created and linked to Nyawit Skill.");
   }
 }
@@ -396,6 +508,7 @@ function parseArgs(args) {
   const choices = {};
   const agents = [];
   let preset = null;
+  let framework = null;
   const consumed = new Set();
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
@@ -415,6 +528,12 @@ function parseArgs(args) {
       preset = (inlineValue ?? args[i + 1] ?? "").toLowerCase();
       if (inlineValue === null) consumed.add(i + 1);
       consumed.add(i);
+      continue;
+    } else if (flag === "--framework") {
+      const value = inlineValue ?? args[i + 1];
+      if (inlineValue === null) consumed.add(i + 1);
+      consumed.add(i);
+      framework = (value ?? "").toLowerCase();
       continue;
     } else if (flag === "--lang") {
       if (inlineValue === null) consumed.add(i + 1);
@@ -447,7 +566,7 @@ function parseArgs(args) {
     process.exit(1);
   }
   const command = args.find((a, i) => !a.startsWith("-") && !consumed.has(i)) ?? "install";
-  return { choices, agents, preset, command };
+  return { choices, agents, preset, command, framework };
 }
 
 const args = process.argv.slice(2);
@@ -460,7 +579,7 @@ if (!["en", "id"].includes(lang)) {
   process.exit(1);
 }
 const interactive = args.includes("--interactive") || args.includes("-i");
-const { choices: flagChoices, agents, preset, command } = parseArgs(args);
+const { choices: flagChoices, agents, preset, command, framework: frameworkFlag } = parseArgs(args);
 
 if (args.includes("--help") || args.includes("-h") || command === "help") {
   printHelp();
@@ -498,12 +617,32 @@ let choices = { ...(preset ? PRESETS[preset] : {}), ...flagChoices };
 if (preset) console.log(`Preset applied: ${preset} (override any value with its flag)`);
 if (interactive) choices = await interactiveChoices(choices);
 
-installSkill(target, lang);
+let framework = frameworkFlag ?? (preset ? PRESET_FRAMEWORK[preset] : undefined);
+if (framework && framework !== "all" && !FRAMEWORKS[framework]) {
+  console.error(`Unknown framework: "${framework}". Available: ${Object.keys(FRAMEWORKS).join(", ")}, all`);
+  process.exit(1);
+}
+if (!framework && !isGlobal) {
+  const detected = detectFramework(projectDir);
+  if (detected.length === 1) {
+    framework = detected[0];
+    console.log(`Detected framework: ${framework}`);
+  } else if (detected.length > 1) {
+    framework = detected[0];
+    console.log(`Detected frameworks: ${detected.join(", ")} — using ${framework}. Override with --framework <name> or --framework all.`);
+  } else {
+    framework = "all";
+    console.log("No framework detected; installing all platform modules. Choose one with --framework <name>.");
+  }
+}
+framework = framework ?? "all";
+installSkill(target, lang, framework);
+if (framework !== "all") choices.framework = framework;
 ensureCustomDir(target);
 ensureFeedbackFile(target);
 writeConfig(target, choices);
 if (!isGlobal) {
-  linkAgentFile(projectDir);
+  linkAgentFile(projectDir, framework);
   if (agents.length > 0) generateAgentFiles(projectDir, agents);
 }
 console.log(`Nyawit Skill ${command === "update" ? "updated" : "installed"} ${isGlobal ? "globally " : ""}at ${target}`);

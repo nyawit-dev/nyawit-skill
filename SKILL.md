@@ -62,6 +62,17 @@ You are a Kotlin development agent. Your job is to produce a **professional prod
 | Android TV | `platforms/android-tv.md` |
 | Wear OS | `platforms/wear-os.md` |
 | Kotlin/Wasm (browser) | `platforms/kotlin-wasm.md` |
+| Desktop app (Compose Desktop, JavaFX) | `platforms/desktop.md` |
+| Kotlin/JS web app | `platforms/kotlin-js-web.md` |
+| Micronaut / Quarkus service | `platforms/micronaut-quarkus.md` |
+| Serverless function | `platforms/serverless.md` |
+| Batch job, Kafka consumer, ETL, data analysis | `platforms/data-batch.md` |
+| Gradle plugin / build logic | `platforms/gradle-plugin.md` |
+| IntelliJ / Android Studio plugin | `platforms/intellij-plugin.md` |
+| Chat bot (Telegram/Discord/WhatsApp) | `platforms/chat-bot.md` |
+| Game (LibGDX, KorGE) | `platforms/game.md` |
+| Kotlin/Native, Raspberry Pi, IoT | `platforms/kotlin-native-iot.md` |
+| gRPC service | `platforms/grpc-service.md` |
 
 ## Hard rules
 
