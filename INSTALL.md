@@ -154,7 +154,9 @@ bunx github:nyawit-dev/nyawit-skill --framework all      # install every platfor
 ```
 
 Frameworks: `android`, `android-tv`, `wear-os`, `ktor`, `kmp`,
-`compose-multiplatform`, `spring`, `cli`, `wasm`. Presets imply their
+`compose-multiplatform`, `spring`, `cli`, `wasm`, `desktop`, `web-js`,
+`micronaut`, `quarkus`, `serverless`, `data-batch`, `gradle-plugin`,
+`intellij-plugin`, `chat-bot`, `game`, `native`, `grpc`. Presets imply their
 framework. The choice is recorded as `framework:` in
 `.nyawit-skill/config.md` and stated in `AGENTS.md`. If nothing is detected
 (empty/new project), all platforms are installed and the installer says so.

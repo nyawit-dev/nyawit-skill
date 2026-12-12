@@ -88,17 +88,42 @@ nyawit-skill/
 │   ├── 12-performance.md
 │   ├── 13-accessibility-i18n.md
 │   ├── 14-data-layer.md
-│   └── 15-networking.md
-├── platforms/                # platform layer, load per project type
-│   ├── android.md
-│   ├── kotlin-multiplatform.md
-│   ├── ktor-server.md
-│   ├── compose-multiplatform.md
-│   ├── spring-kotlin.md
-│   ├── kotlin-cli-library.md
+│   ├── 15-networking.md
+│   ├── 16-planning-reporting.md
+│   ├── 17-code-review-refactoring.md
+│   ├── 18-navigation-deeplink.md
+│   ├── 19-background-work.md
+│   ├── 20-media-playback.md
+│   ├── 21-push-notifications.md
+│   ├── 22-payments-iap.md
+│   ├── 23-maps-location.md
+│   ├── 24-camera-capture.md
+│   ├── 25-forms-validation.md
+│   ├── 26-design-system-theming.md
+│   ├── 27-analytics-crash.md
+│   └── 28-feature-flags.md
+├── platforms/                # platform layer, auto-detected per project
 │   ├── android-tv.md
-│   ├── wear-os.md
-│   └── kotlin-wasm.md
+│   ├── android.md
+│   ├── chat-bot.md
+│   ├── compose-multiplatform.md
+│   ├── data-batch.md
+│   ├── desktop.md
+│   ├── game.md
+│   ├── gradle-plugin.md
+│   ├── grpc-service.md
+│   ├── intellij-plugin.md
+│   ├── kotlin-cli-library.md
+│   ├── kotlin-js-web.md
+│   ├── kotlin-multiplatform.md
+│   ├── kotlin-native-iot.md
+│   ├── kotlin-wasm.md
+│   ├── ktor-server.md
+│   ├── micronaut-quarkus.md
+│   ├── serverless.md
+│   ├── spring-kotlin.md
+│   └── wear-os.md
+├── docs/                     # project-types taxonomy + framework/library catalog
 ├── benchmark/                # with/without-skill test harness and rubric
 └── LICENSE
 ```

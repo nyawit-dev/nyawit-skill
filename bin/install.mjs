@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline/promises";
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const SKILL_FILES = ["SKILL.md", "INSTALL.md", "README.md", "LICENSE", "modules", "platforms"];
+const SKILL_FILES = ["SKILL.md", "INSTALL.md", "README.md", "LICENSE", "modules", "platforms", "docs"];
 const AGENT_LINE = "For Kotlin development tasks, read and follow .nyawit-skill/SKILL.md";
 
 // Every decision stage belongs to the user. Choices are recorded in

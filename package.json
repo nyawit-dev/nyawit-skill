@@ -19,7 +19,8 @@
     "bin",
     "benchmark",
     "scripts",
-    "action.yml"
+    "action.yml",
+    "docs"
   ],
   "homepage": "https://github.com/nyawit-dev/nyawit-skill",
   "keywords": [
@@ -38,5 +39,5 @@
     "url": "git+https://github.com/nyawit-dev/nyawit-skill.git"
   },
   "type": "module",
-  "version": "2.1.0"
+  "version": "2.1.1"
 }
