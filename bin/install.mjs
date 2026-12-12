@@ -41,6 +41,20 @@ const CHOICES = {
   "security-level": ["standard", "strict"],
   "sync-strategy": ["pull", "push", "two-way", "none"],
   "performance-budget": ["standard", "strict"],
+  "report-style": ["brief", "detailed"],
+  "review-strictness": ["standard", "strict"],
+  "navigation": ["navigation-compose", "voyager", "decompose", "manual"],
+  "background-work": ["workmanager", "foreground-service", "none"],
+  "media-player": ["media3", "custom"],
+  "push-provider": ["fcm", "none"],
+  "payments": ["play-billing", "none"],
+  "maps-provider": ["google", "osm", "none"],
+  "camera": ["camerax", "intent"],
+  "validation-style": ["inline", "on-submit"],
+  "theme": ["material3", "custom"],
+  "dynamic-color": ["yes", "no"],
+  "analytics": ["none", "firebase", "self-hosted"],
+  "feature-flags": ["none", "remote-config", "self-hosted"],
 };
 
 // Shortcut flags mapped to config keys.
@@ -109,6 +123,9 @@ Usage:
   nyawit-skill --preset <name> Start from a preset: ${Object.keys(PRESETS).join(" | ")}
   nyawit-skill --agent <name>  Also generate an agent instruction file:
                                cursor | copilot | gemini | claude | all
+  nyawit-skill --lang id       Install the Indonesian language pack (default: en)
+  nyawit-skill export-profile [file]   Export recorded choices as a shareable profile
+  nyawit-skill import-profile <file>   Import a shared choice profile
   nyawit-skill doctor          Verify the installation and configuration
   nyawit-skill check           Check for a newer Nyawit Skill release
   nyawit-skill update          Update the project install
@@ -127,8 +144,9 @@ Examples with Bun / Node:
   npx github:nyawit-dev/nyawit-skill --global --style ktlint`);
 }
 
-function installSkill(targetDir) {
+function installSkill(targetDir, lang = "en") {
   mkdirSync(targetDir, { recursive: true });
+  const langRoot = join(packageRoot, "lang", lang);
   for (const item of SKILL_FILES) {
     const src = join(packageRoot, item);
     if (!existsSync(src)) {
@@ -136,8 +154,15 @@ function installSkill(targetDir) {
       process.exit(1);
     }
     cpSync(src, join(targetDir, item), { recursive: true, force: true });
+    // Language pack overlays the English originals file by file; anything
+    // not yet translated stays English instead of going missing.
+    const localized = join(langRoot, item);
+    if (lang !== "en" && existsSync(localized)) {
+      cpSync(localized, join(targetDir, item), { recursive: true, force: true });
+    }
   }
   writeFileSync(join(targetDir, "VERSION"), packageVersion() + "\n");
+  if (lang !== "en") console.log(`Language pack applied: ${lang} (untranslated files fall back to English)`);
 }
 
 function ensureCustomDir(targetDir) {
@@ -158,6 +183,29 @@ The AI reads this folder before starting a task and follows your rules
 where they differ from the modules.
 `);
     console.log("Custom rules folder created: custom/ (your rules override module defaults)");
+  }
+}
+
+function ensureFeedbackFile(targetDir) {
+  // Self-improvement loop: the AI records lessons and friction here after
+  // tasks and proposes module improvements from it. Never overwritten.
+  const feedbackPath = join(targetDir, "feedback.md");
+  if (!existsSync(feedbackPath)) {
+    writeFileSync(feedbackPath, `# Skill feedback log
+
+After each task, the AI appends a short entry here: what worked, where the
+skill's guidance was wrong, missing, or caused friction, and any module
+improvement it proposes. The user reviews entries and decides what gets
+promoted into custom/ rules or proposed upstream.
+
+<!-- Example:
+## 2026-12-12 — launcher home screen
+- Worked: focus navigation rules from platforms/android-tv.md.
+- Friction: module 04 says nothing about TV focus state in ViewModel.
+- Proposal: add a focus-state section to platforms/android-tv.md.
+-->
+`);
+    console.log("Feedback log created: feedback.md (the skill learns from every task)");
   }
 }
 
@@ -312,6 +360,38 @@ async function checkUpdate(targetDir) {
   }
 }
 
+function exportProfile(targetDir, file) {
+  const configPath = join(targetDir, "config.md");
+  const choices = {};
+  if (existsSync(configPath)) {
+    for (const line of readFileSync(configPath, "utf8").split("\n")) {
+      const m = line.match(/^([a-z-]+):\s*(\S+)\s*$/);
+      if (m) choices[m[1]] = m[2];
+    }
+  }
+  const profile = { name: "nyawit-skill-profile", version: packageVersion(), choices };
+  writeFileSync(file, JSON.stringify(profile, null, 2) + "\n");
+  console.log(`Profile exported to ${file} (${Object.keys(choices).length} choices)`);
+}
+
+function importProfile(targetDir, file) {
+  if (!existsSync(file)) {
+    console.error(`Profile file not found: ${file}`);
+    process.exit(1);
+  }
+  const profile = JSON.parse(readFileSync(file, "utf8"));
+  const choices = profile.choices ?? {};
+  for (const [key, value] of Object.entries(choices)) {
+    if (CHOICES[key] && !CHOICES[key].includes(value)) {
+      console.error(`Profile has unknown ${key} choice: "${value}". Available: ${CHOICES[key].join(", ")}`);
+      process.exit(1);
+    }
+  }
+  mkdirSync(targetDir, { recursive: true });
+  writeConfig(targetDir, choices);
+  console.log(`Profile imported from ${file}`);
+}
+
 function parseArgs(args) {
   const choices = {};
   const agents = [];
@@ -333,6 +413,10 @@ function parseArgs(args) {
       value = eq === -1 ? "" : pair.slice(eq + 1);
     } else if (flag === "--preset") {
       preset = (inlineValue ?? args[i + 1] ?? "").toLowerCase();
+      if (inlineValue === null) consumed.add(i + 1);
+      consumed.add(i);
+      continue;
+    } else if (flag === "--lang") {
       if (inlineValue === null) consumed.add(i + 1);
       consumed.add(i);
       continue;
@@ -368,6 +452,13 @@ function parseArgs(args) {
 
 const args = process.argv.slice(2);
 const isGlobal = args.includes("--global") || args.includes("-g");
+const langIndex = args.findIndex((a) => a === "--lang" || a.startsWith("--lang="));
+const lang = langIndex === -1 ? "en"
+  : (args[langIndex].includes("=") ? args[langIndex].split("=")[1] : args[langIndex + 1] ?? "en").toLowerCase();
+if (!["en", "id"].includes(lang)) {
+  console.error(`Unknown language: "${lang}". Available: en, id`);
+  process.exit(1);
+}
 const interactive = args.includes("--interactive") || args.includes("-i");
 const { choices: flagChoices, agents, preset, command } = parseArgs(args);
 
@@ -376,7 +467,7 @@ if (args.includes("--help") || args.includes("-h") || command === "help") {
   process.exit(0);
 }
 
-if (!["install", "update", "doctor", "check"].includes(command)) {
+if (!["install", "update", "doctor", "check", "export-profile", "import-profile"].includes(command)) {
   console.error(`Unknown command: ${command}\n`);
   printHelp();
   process.exit(1);
@@ -386,6 +477,17 @@ const projectDir = process.cwd();
 const target = isGlobal ? join(homedir(), ".nyawit-skill") : join(projectDir, ".nyawit-skill");
 
 if (command === "doctor") doctor(target, projectDir, isGlobal);
+if (command === "export-profile") {
+  const file = args.find((a, i) => !a.startsWith("-") && a !== command) ?? "nyawit-skill-profile.json";
+  exportProfile(target, resolve(projectDir, file));
+  process.exit(0);
+}
+if (command === "import-profile") {
+  const file = args.find((a, i) => !a.startsWith("-") && a !== command);
+  if (!file) { console.error("Usage: nyawit-skill import-profile <file.json>"); process.exit(1); }
+  importProfile(target, resolve(projectDir, file));
+  process.exit(0);
+}
 if (command === "check") {
   await checkUpdate(target);
   process.exit(0);
@@ -396,8 +498,9 @@ let choices = { ...(preset ? PRESETS[preset] : {}), ...flagChoices };
 if (preset) console.log(`Preset applied: ${preset} (override any value with its flag)`);
 if (interactive) choices = await interactiveChoices(choices);
 
-installSkill(target);
+installSkill(target, lang);
 ensureCustomDir(target);
+ensureFeedbackFile(target);
 writeConfig(target, choices);
 if (!isGlobal) {
   linkAgentFile(projectDir);

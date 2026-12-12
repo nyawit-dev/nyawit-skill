@@ -1,0 +1,37 @@
+name: "Nyawit Skill"
+description: "Install Nyawit Skill into the workspace so AI agents produce professional Kotlin products with user choices at every stage."
+author: "Nyawit Dev"
+branding:
+  icon: "book-open"
+  color: "green"
+
+inputs:
+  preset:
+    description: "Preset to start from (android-app, ktor-api, kmp-library, compose-multiplatform)"
+    required: false
+    default: ""
+  choices:
+    description: "Extra installer flags, e.g. --di koin --arch mvvm --set strictness=strict"
+    required: false
+    default: ""
+  agent:
+    description: "Also generate an agent instruction file (cursor, copilot, gemini, claude, all)"
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install Nyawit Skill
+      shell: bash
+      env:
+        PRESET: ${{ inputs.preset }}
+        CHOICES: ${{ inputs.choices }}
+        AGENT: ${{ inputs.agent }}
+      run: |
+        set -e
+        ARGS=""
+        [ -n "$PRESET" ] && ARGS="$ARGS --preset $PRESET"
+        [ -n "$AGENT" ] && ARGS="$ARGS --agent $AGENT"
+        node "$GITHUB_ACTION_PATH/bin/install.mjs" $ARGS $CHOICES
+        node "$GITHUB_ACTION_PATH/bin/install.mjs" doctor

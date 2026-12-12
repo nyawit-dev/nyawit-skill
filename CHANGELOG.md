@@ -2,6 +2,11 @@
 
 All notable changes to Nyawit Skill are documented here.
 
+## [1.6.0] - 2026-12-12
+
+- New core modules: 14-data-layer (Room/SQLDelight/Exposed, migrations, transactions, Flow queries) and 15-networking (Ktor client vs Retrofit, single-flight auth refresh, idempotent retry, error mapping).
+- First benchmark results recorded in `benchmark/results.md`: same 5 tasks with and without the skill, scored by the published rubric, limitations stated honestly.
+
 ## [1.5.0] - 2026-12-12
 
 - Interactive installer (`--interactive`): choose every stage step by step.

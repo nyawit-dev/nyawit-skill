@@ -138,3 +138,31 @@ ls .nyawit-skill/SKILL.md .nyawit-skill/modules/ .nyawit-skill/platforms/
 (replace `.nyawit-skill` with `~/.nyawit-skill` for a global install).
 
 Then test it by giving the agent a small Kotlin task, e.g. "add a unit test for this function". A correctly linked agent will name the module it loaded (for that task: `modules/07-unit-test.md`) and finish with a verification checklist.
+
+## Language pack
+
+```bash
+bunx github:nyawit-dev/nyawit-skill --lang id
+```
+
+Installs the Indonesian pack; anything not yet translated falls back to English.
+
+## Shareable choice profiles
+
+```bash
+bunx github:nyawit-dev/nyawit-skill export-profile team.json
+bunx github:nyawit-dev/nyawit-skill import-profile team.json
+```
+
+Exports the recorded choices so a team shares one consistent configuration.
+
+## GitHub Action
+
+```yaml
+- uses: nyawit-dev/nyawit-skill@v2
+  with:
+    preset: android-app
+    choices: --di koin --set strictness=strict
+```
+
+Installs the skill into the workspace so AI reviewers in CI follow it.

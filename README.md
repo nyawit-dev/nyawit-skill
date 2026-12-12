@@ -37,6 +37,8 @@ Choices are recorded in `.nyawit-skill/config.md`. Anything you do not choose, t
 
 **The AI asks before adding anything** — a dependency, library, module, file, feature, permission, or service you did not ask for requires your approval first, with the reason, alternatives (including adding nothing), and cost. How strict this is, is also your choice: `--set strictness=strict|balanced|flexible`.
 
+**It learns.** After every task the AI appends lessons and friction to `.nyawit-skill/feedback.md` and proposes module improvements; you decide what gets promoted. The skill improves with use instead of staying static.
+
 **Dynamic, not standardized.** This skill adapts to you and your project instead of forcing one standard on everyone. Every default is a recommendation you can override, and your own rules in `.nyawit-skill/custom/` take precedence over the built-in modules.
 
 Manual installation is also supported, **global** (install once for all projects) or **per project** (inside the repo, good for teams):
@@ -84,7 +86,9 @@ nyawit-skill/
 │   ├── 10-security.md
 │   ├── 11-offline-first-sync.md
 │   ├── 12-performance.md
-│   └── 13-accessibility-i18n.md
+│   ├── 13-accessibility-i18n.md
+│   ├── 14-data-layer.md
+│   └── 15-networking.md
 ├── platforms/                # platform layer, load per project type
 │   ├── android.md
 │   ├── kotlin-multiplatform.md
@@ -111,6 +115,10 @@ This skill targets professional products, not just code that runs:
 - No placeholders, dangling TODOs, or dead code.
 - Up-to-date library versions verified against official documentation.
 - Releases signed with a stable keystore, not a random key per build.
+
+## Benchmark
+
+Same 5 tasks, with and without the skill, scored by a published rubric: **33/60 without vs 51/60 with** (Muse Spark subagents, 2026-12-12). The gain was concentrated where the skill aims: user choices recorded instead of decided silently, nothing added without approval, current versions, honest verification disclosure. Method, limitations, and per-task scores: [benchmark/results.md](benchmark/results.md).
 
 ## Contributing
 
