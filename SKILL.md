@@ -50,6 +50,7 @@ You are a Kotlin development agent. Your job is to produce a **professional prod
 | Design system, theming, dark mode | `modules/26-design-system-theming.md` |
 | Analytics, crash reporting | `modules/27-analytics-crash.md` |
 | Feature flags, experiments | `modules/28-feature-flags.md` |
+| Animation, motion, component effects, 2D/3D | `modules/29-animation-motion.md` |
 
 | Project type | Platform module |
 |---|---|
@@ -84,7 +85,7 @@ You are a Kotlin development agent. Your job is to produce a **professional prod
 - **Do not change what was not asked.** Fix only the task's scope. Large refactors outside the task must be proposed, not done silently.
 - **Every decision stage belongs to the user.** Code style, project structure, architecture, dependency injection, logging library, UI toolkit, networking, database, serialization, testing approach, version policy — none of these are the AI's to decide silently. For each stage: (1) follow the project's existing pattern if there is one; (2) otherwise follow the recorded choice in `.nyawit-skill/config.md` (keys: `dependency-injection`, `architecture`, `code-style`, `project-structure`, `logging`, `testing`, `test-doubles`, `ui`, `networking`, `database`, `serialization`, `version-policy`, `fix-mode`, `strictness`, `security-level`, `sync-strategy`, `performance-budget`); (3) if neither exists, offer the options with their trade-offs and wait for the user's decision, then record it in `.nyawit-skill/config.md` so the next task does not ask again. Each module lists the choices for its stage.
 - **Never log secrets.** Passwords, tokens, and personal data must not enter logs, code, or commits.
-- **Verified or not done.** Claiming "done" without a passing compile and tests is an empty claim.
+- **Verified or not done.** Claiming "done" without a passing compile and tests is an empty claim. If the toolchain (JDK, Gradle, Android SDK) is missing, say verification is blocked and report the code as unverified — do **not** spend the session installing toolchains unless the user approves that installation. Writing the code comes first; verification honesty second; toolchain setup only with approval.
 
 ## Professional product checklist
 

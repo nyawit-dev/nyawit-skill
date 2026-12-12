@@ -101,7 +101,8 @@ nyawit-skill/
 │   ├── 25-forms-validation.md
 │   ├── 26-design-system-theming.md
 │   ├── 27-analytics-crash.md
-│   └── 28-feature-flags.md
+│   ├── 28-feature-flags.md
+│   └── 29-animation-motion.md
 ├── platforms/                # platform layer, auto-detected per project
 │   ├── android-tv.md
 │   ├── android.md

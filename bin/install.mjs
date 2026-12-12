@@ -73,6 +73,9 @@ const CHOICES = {
   "native-image": ["yes", "no"],
   "runtime": ["jvm", "native"],
   "iac": ["terraform", "sam", "cdk", "serverless-framework"],
+  "motion-style": ["subtle", "expressive", "playful"],
+  "animation-library": ["compose", "lottie", "rive", "custom"],
+  "three-d": ["none", "fake", "filament", "opengl"],
 };
 
 // Shortcut flags mapped to config keys.
