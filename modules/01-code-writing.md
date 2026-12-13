@@ -64,7 +64,49 @@ Default recommendation if the user delegates the decision: **official** style wi
 - Use extension functions to add behavior to types you do not own, and put them in a clearly named file, e.g. `StringExt.kt`.
 - Use scope functions according to their intent: `let` for nullable transformation, `apply` for object configuration, `also` for side effects, `run`/`with` for grouping member access.
 - Avoid nesting deeper than 3 levels. Use early returns and guard clauses.
-- Do not write comments that repeat the code. Comments explain *why*, not *what*.
+
+### Comments and documentation standard
+
+Code documents itself; comments do not decorate it.
+
+- **No inline comments by default.** Do not write `//` comments inside
+  function bodies. If a line needs a comment to be understood, rename,
+  extract a named function/constant, or restructure until it does not.
+  A comment that repeats the code, narrates the next line, or marks a
+  section (`// --- helpers ---`) is deleted, not kept.
+- **The one exception** is a *why* that the code cannot express: a
+  platform quirk, a workaround with its issue link, a non-obvious
+  constraint (ordering, threading, protocol). One short line, stating
+  the constraint and its source. `TODO` only with an owner and an issue
+  reference; a bare `TODO` is unfinished work, not documentation.
+- **Documentation is standardized KDoc, and only where it belongs:**
+  public API of a library/module (public classes, interfaces, functions,
+  properties that other modules consume). Private and internal code gets
+  no KDoc — its names and tests are the documentation.
+- **KDoc format is fixed**, same shape everywhere:
+
+```kotlin
+/**
+ * One-sentence summary of what this is for, ending with a period.
+ *
+ * Optional short paragraph: behavior, constraints, threading.
+ *
+ * @param name What the caller passes, and any constraint on it.
+ * @return What comes back, including empty/null meaning.
+ * @throws IllegalStateException When the caller misuses it.
+ */
+```
+
+  Summary first, blank line, details, then `@param`/`@return`/`@throws`
+  in that order. No `@author`, no dates, no changelog inside KDoc, no
+  restating the signature in prose.
+- **File headers:** none, unless the project license requires one — then
+  exactly the project's standard header, nothing personal.
+- Recorded choice `documentation-style: kdoc|minimal|none` in
+  `.nyawit-skill/config.md` may tighten this (minimal = summary line
+  only; none = no KDoc even on public API, for apps that never publish
+  an API). It never loosens the no-inline-comments rule unless the
+  user's custom rules say so.
 
 ### Coroutines and Flow
 
@@ -198,6 +240,7 @@ fun applyDiscount(order: Order): Order =
 - [ ] Functions are short, single-responsibility, with at most 4 parameters.
 - [ ] Coroutines use a lifecycle scope and the right dispatcher; `CancellationException` is rethrown.
 - [ ] No magic numbers/strings, dead imports, or leftover commented code.
+- [ ] No inline comments except a sourced *why*; KDoc only on public API, in the standard format.
 - [ ] The project's formatter/linter has been run and is clean.
 - [ ] Related unit tests added or updated.
 - [ ] Nothing was added at this stage — no new files, classes, abstractions, or style tooling, and no reformatting of untouched code — without asking the user first.

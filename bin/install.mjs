@@ -76,6 +76,7 @@ const CHOICES = {
   "motion-style": ["subtle", "expressive", "playful"],
   "animation-library": ["compose", "lottie", "rive", "custom"],
   "three-d": ["none", "fake", "filament", "opengl"],
+  "documentation-style": ["kdoc", "minimal", "none"],
 };
 
 // Shortcut flags mapped to config keys.

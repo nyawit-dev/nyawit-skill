@@ -97,6 +97,48 @@ remember rules in `.nyawit-skill/custom/` override these defaults.
 - Camera motion is eased and user-controllable; auto-rotation pauses on
   interaction and respects reduced motion.
 
+### Physics & engineering realism
+
+Professional motion obeys physics; amateur motion just moves. Apply real
+mechanics, tuned, not decoration:
+
+- **Springs, not durations, for anything touchable.** Model interactive
+  motion as a damped spring: choose stiffness (how fast it responds) and
+  damping ratio (how much it overshoots). Damping ratio below 1.0 gives
+  lively overshoot for focus/selection; at or above 1.0 gives calm,
+  no-overshoot settling for panels and dialogs. State the values and why.
+- **Momentum and friction.** Flings and scrolls decay with friction
+  (exponential decay), carry the gesture's release velocity into the
+  animation, and stop at boundaries with a soft resistance curve —
+  never a hard wall, never constant speed then sudden stop.
+- **Gravity where things fall.** Falling/dropping elements accelerate
+  (ease-in), bounce with energy loss (each bounce lower, restitution
+  below 1.0), and settle. Rising/floating elements decelerate.
+- **Follow-through and overlap.** Secondary parts (icons, badges, shadows,
+  trailing cards) lag the primary motion slightly and settle after it.
+  Stagger list entrances by a small constant (30–50ms) so the eye reads
+  order, not chaos.
+- **Squash and stretch conserve volume.** If an element stretches on one
+  axis it compresses on the other; total area stays believable. Use
+  sparingly in professional UI — a hint, not cartoon.
+- **Particles obey forces.** Velocity, gravity, drag, lifespan, and
+  collision with bounds; spawn rate and count are budgeted, randomness
+  is seeded/tuned, not noise. Confetti falls and flutters; sparks fly
+  and fade; liquid fills with a surface wave that damps out.
+- **Liquid/glass effects are simulated, not faked with opacity alone:**
+  blur radius, highlight movement, and refraction offset move together
+  with the surface; a static translucent rectangle is not liquid glass.
+- **Delta-time independence.** Motion is a function of elapsed time, not
+  frame count: the same animation lasts the same wall-clock time at
+  30Hz, 60Hz, and 120Hz. Fixed-timestep integration for simulations
+  (particles, physics) with interpolation for rendering.
+- **Numerical stability.** Springs with extreme stiffness explode at low
+  frame rates; clamp delta time, sub-step the integration when needed,
+  and test the worst case (a janked 30fps frame mid-animation).
+- **Continuity of velocity.** When an animation is interrupted or
+  retargeted, the new motion starts from the current position *and*
+  current velocity. A visible velocity jump reads as a glitch.
+
 ### Performance
 
 - Animate only cheap properties: alpha, translation, scale, rotation.
@@ -149,3 +191,5 @@ Box(Modifier.graphicsLayer {
 - [ ] Only cheap properties animated; no allocation in draw/animation loops.
 - [ ] Infinite/3D rendering pauses off-screen; engine released with lifecycle.
 - [ ] Reduced-motion respected; verified smooth on the weakest target device.
+- [ ] Physics is real: springs with stated stiffness/damping, friction decay, gravity with energy loss, velocity continuity on interruption.
+- [ ] Delta-time independent; stable at 30Hz and 120Hz; particles obey forces within budget.
